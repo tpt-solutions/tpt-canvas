@@ -1,6 +1,6 @@
 [package]
 name = "tpt-canvas-bench"
-description = "Criterion benchmarks for tpt-canvas: flatten, stroke, tessellate and raster fill."
+description = "Benchmarks for tpt-canvas: flatten, stroke, tessellate and raster fill."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,14 +8,14 @@ license.workspace = true
 repository.workspace = true
 publish = false
 readme = "README.md"
-keywords = ["benchmark", "criterion", "profiling", "2d", "canvas"]
+keywords = ["benchmark", "profiling", "2d", "canvas"]
 categories = ["development-tools::profiling", "graphics"]
 
 [dependencies]
 libm.workspace = true
 
 [dev-dependencies]
-criterion = { version = "0.8", default-features = false }
+tpt-benchmark = { git = "https://github.com/tpt-solutions/tpt-benchmark", rev = "4299fec5f1df5e62327401c7422db622f5d410fe" }
 tpt-canvas.workspace = true
 tpt-raster.workspace = true
 

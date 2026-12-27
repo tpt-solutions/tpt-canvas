@@ -1,7 +1,6 @@
 //! Benchmarks for the stages of the drawing pipeline. Run with `cargo bench -p tpt-canvas-bench`.
 
-use criterion::{criterion_group, criterion_main, Criterion};
-use std::hint::black_box;
+use tpt_benchmark::{black_box, tpt_bench, tpt_bench_group, Bencher};
 use tpt_canvas::prelude::*;
 use tpt_canvas::stroke::stroke_outline;
 use tpt_canvas::tessellate::ear_clip;
@@ -33,56 +32,65 @@ fn curved() -> Path {
     b.build()
 }
 
-fn bench_flatten(c: &mut Criterion) {
-    let path = curved();
-    c.bench_function("flatten/circle_tol_0.01", |bench| {
-        bench.iter(|| black_box(path.flatten(0.01)))
-    });
+#[tpt_bench_group]
+mod flatten {
+    use super::*;
+
+    #[tpt_bench]
+    fn circle_tol_0_01(b: &mut Bencher) {
+        let path = curved();
+        b.iter(|| black_box(path.flatten(0.01)));
+    }
 }
 
-fn bench_stroke(c: &mut Criterion) {
-    let flat = star(32).flatten(0.01);
-    let style = StrokeStyle {
-        width: 4.0,
-        dash: vec![6.0, 3.0],
-        ..StrokeStyle::default()
-    };
-    c.bench_function("stroke/star32_dashed", |bench| {
-        bench.iter(|| black_box(stroke_outline(&flat, &style, 0.01)))
-    });
+#[tpt_bench_group]
+mod stroke {
+    use super::*;
+
+    #[tpt_bench]
+    fn star32_dashed(b: &mut Bencher) {
+        let flat = star(32).flatten(0.01);
+        let style = StrokeStyle {
+            width: 4.0,
+            dash: vec![6.0, 3.0],
+            ..StrokeStyle::default()
+        };
+        b.iter(|| black_box(stroke_outline(&flat, &style, 0.01)));
+    }
 }
 
-fn bench_tessellate(c: &mut Criterion) {
-    let ring: Vec<Vec2> = star(64)
-        .flatten(0.01)
-        .polylines
-        .into_iter()
-        .flat_map(|p| p.points)
-        .collect();
-    c.bench_function("tessellate/ear_clip_star64", |bench| {
-        bench.iter(|| black_box(ear_clip(&ring, &[])))
-    });
+#[tpt_bench_group]
+mod tessellate {
+    use super::*;
+
+    #[tpt_bench]
+    fn ear_clip_star64(b: &mut Bencher) {
+        let ring: Vec<Vec2> = star(64)
+            .flatten(0.01)
+            .polylines
+            .into_iter()
+            .flat_map(|p| p.points)
+            .collect();
+        b.iter(|| black_box(ear_clip(&ring, &[])));
+    }
 }
 
-fn bench_raster_fill(c: &mut Criterion) {
-    let path = star(32);
-    let paint = Paint::solid(named::BLUE);
-    c.bench_function("raster/fill_star32_256", |bench| {
-        bench.iter(|| {
+#[tpt_bench_group]
+mod raster {
+    use super::*;
+
+    #[tpt_bench]
+    fn fill_star32_256(b: &mut Bencher) {
+        let path = star(32);
+        let paint = Paint::solid(named::BLUE);
+        b.iter(|| {
             let mut ctx =
                 Context::new(Surface::<Rgba32F>::new(256, 256, ColorSpaceId::Srgb).unwrap());
             ctx.set_fill_paint(paint.clone());
             ctx.fill_path(&path);
             black_box(ctx.into_backend())
-        })
-    });
+        });
+    }
 }
 
-criterion_group!(
-    benches,
-    bench_flatten,
-    bench_stroke,
-    bench_tessellate,
-    bench_raster_fill
-);
-criterion_main!(benches);
+tpt_benchmark::main!(flatten, stroke, tessellate, raster);

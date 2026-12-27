@@ -46,4 +46,7 @@ unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 # tpt-text is not on crates.io yet; crates/tpt-canvas-text and crates/tpt-canvas-wgpu pin it to a rev.
-allow-git = ["https://github.com/tpt-solutions/tpt-text"]
+allow-git = [
+    "https://github.com/tpt-solutions/tpt-text",
+    "https://github.com/tpt-solutions/tpt-benchmark",
+]
