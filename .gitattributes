@@ -1,2 +1,5 @@
 # Golden PDFs are compared byte for byte; never convert their line endings.
 *.pdf binary
+
+# SVG golden is compared byte for byte; keep LF on Windows checkouts (core.autocrlf).
+**/tests/golden/*.svg -text
