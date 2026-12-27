@@ -13,7 +13,7 @@ categories = ["graphics", "rendering"]
 
 [features]
 default = ["raster", "svg", "pdf"]
-raster = ["dep:tpt-canvas-raster"]
+raster = ["dep:tpt-raster"]
 svg = ["dep:tpt-canvas-svg"]
 pdf = ["dep:tpt-canvas-pdf"]
 webgpu = ["dep:tpt-canvas-webgpu"]
@@ -24,7 +24,7 @@ canvas2d = ["dep:tpt-canvas-canvas2d"]
 
 [dependencies]
 tpt-canvas.workspace = true
-tpt-canvas-raster = { workspace = true, optional = true }
+tpt-raster = { workspace = true, optional = true }
 tpt-canvas-svg = { path = "../tpt-canvas-svg", optional = true }
 tpt-canvas-pdf = { path = "../tpt-canvas-pdf", optional = true }
 tpt-canvas-webgpu = { workspace = true, optional = true }

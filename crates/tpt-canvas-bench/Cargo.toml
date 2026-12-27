@@ -17,7 +17,7 @@ libm.workspace = true
 [dev-dependencies]
 criterion = { version = "0.8", default-features = false }
 tpt-canvas.workspace = true
-tpt-canvas-raster.workspace = true
+tpt-raster.workspace = true
 
 [[bench]]
 name = "pipeline"

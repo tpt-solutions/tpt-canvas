@@ -14,12 +14,14 @@ backend, and the backend decides the output. Pick the backend when you build the
 
 ```rust
 use tpt_canvas::prelude::*;
-use tpt_canvas_raster::RasterBackend;
+use tpt_raster::codec::png::encode_surface;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
 
-let mut ctx = Context::new(RasterBackend::new(200, 100));
+let mut ctx = Context::new(Surface::<Rgba32F>::new(200, 100, ColorSpaceId::Srgb).unwrap());
 // ... draw ...
-let pixmap = ctx.into_backend().into_pixmap();
-let png: Vec<u8> = pixmap.to_png();
+let png: Vec<u8> = encode_surface(&ctx.into_backend());
 ```
 
 For the browser, `tpt_canvas_canvas2d::Canvas2dBackend::new(ctx2d)` wraps a real
@@ -102,14 +104,14 @@ gradient, so `Pad` matches canvas.
 - **Blend modes.** `globalCompositeOperation` is not implemented. Group opacity is available
   through `push_layer(alpha)` and `pop_layer()`.
 - **Images.** `drawImage` works on the raster backend only, for pixels you already have as
-  a `Pixmap::from_rgba8`. There is no decoder, so there is no `Image` loaded from a URL.
+  a `Surface` from `tpt-raster` holding the pixels. There is no decoder in the canvas API, so there is no `Image` loaded from a URL.
   Other backends count the call in `unsupported()`.
 - **Erasing.** `clearRect` works on the raster and Canvas2D backends. SVG, PDF and WebGPU
   cannot erase, and they count the call.
 - **Hit testing.** Canvas `isPointInPath` maps to `path.contains_point(point, rule)`, and
   `isPointInStroke` maps to `path.stroke_contains_point(point, &style)`.
 - **Output.** Canvas has no output format. Here, the backend decides it: PNG from
-  `Pixmap::to_png`, SVG from `SvgBackend::finish`, or PDF from `PdfBackend::finish`.
+  `tpt_raster::codec::png::encode_surface`, SVG from `SvgBackend::finish`, or PDF from `PdfBackend::finish`.
 
 Check `unsupported()` on any backend after a render. It is the count of calls that the
 backend could not draw.

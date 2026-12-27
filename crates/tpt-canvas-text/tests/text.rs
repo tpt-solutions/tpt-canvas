@@ -2,10 +2,12 @@
 //! License, see `fonts/`).
 
 use tpt_canvas::{Color, Context, Paint};
-use tpt_canvas_raster::RasterBackend;
 use tpt_canvas_text::TextRuns;
 use tpt_canvas_webgpu::reference::execute;
 use tpt_canvas_webgpu::WebGpuBackend;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
 use tpt_text::{layout_text, FontRegistry, Fx, TextStyle};
 
 const FONT: &[u8] = include_bytes!("fonts/NotoSans-Regular.ttf");
@@ -83,8 +85,10 @@ fn a_space_has_no_outline() {
 }
 
 /// Ink (alpha) per pixel of a raster backend, row by row.
-fn raster_ink(draw: impl FnOnce(&mut Context<RasterBackend>)) -> RasterBackend {
-    let mut ctx = Context::new(RasterBackend::new(120, 60));
+fn raster_ink(
+    draw: impl FnOnce(&mut Context<Surface<'static, Rgba32F>>),
+) -> Surface<'static, Rgba32F> {
+    let mut ctx = Context::new(Surface::<Rgba32F>::new(120, 60, ColorSpaceId::Srgb).unwrap());
     ctx.set_fill_paint(Paint::Solid(Color::BLACK));
     draw(&mut ctx);
     ctx.into_backend()
@@ -97,13 +101,13 @@ fn text_is_drawn_inside_its_layout_box() {
         ctx.translate(10.0, 10.0);
         runs.draw(ctx);
     });
-    let pixmap = backend.into_pixmap();
+    let surface = backend;
     let mut ink = 0usize;
     let (mut min_x, mut min_y) = (u32::MAX, u32::MAX);
     let (mut max_x, mut max_y) = (0u32, 0u32);
     for y in 0..60 {
         for x in 0..120 {
-            if pixmap.pixel(x, y)[3] > 0.5 {
+            if surface.get_pixel(x, y).a > 0.5 {
                 ink += 1;
                 min_x = min_x.min(x);
                 min_y = min_y.min(y);
@@ -139,8 +143,8 @@ fn reference_ink_matches_the_raster_backend() {
         ctx.translate(10.0, 10.0);
         runs.draw(ctx);
     })
-    .into_pixmap();
-    let raster_mass: f32 = raster.data.iter().map(|p| p[3]).sum();
+    .premultiplied_pixels();
+    let raster_mass: f32 = raster.iter().map(|p| p[3]).sum();
 
     let mut ctx = Context::new(WebGpuBackend::new(120, 60));
     ctx.set_fill_paint(Paint::Solid(Color::BLACK));

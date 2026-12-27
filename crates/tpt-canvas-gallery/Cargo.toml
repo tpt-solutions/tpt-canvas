@@ -13,6 +13,6 @@ categories = ["graphics", "rendering"]
 
 [dependencies]
 tpt-canvas.workspace = true
-tpt-canvas-raster.workspace = true
+tpt-raster.workspace = true
 tpt-canvas-svg = { path = "../tpt-canvas-svg" }
 tpt-canvas-pdf = { path = "../tpt-canvas-pdf" }

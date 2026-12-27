@@ -19,7 +19,7 @@ pub mod prelude {
 /// Raster backend (`raster` feature).
 #[cfg(feature = "raster")]
 pub mod raster {
-    pub use tpt_canvas_raster::*;
+    pub use tpt_raster::*;
 }
 
 /// SVG backend (`svg` feature).

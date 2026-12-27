@@ -15,7 +15,7 @@ A deterministic, pure-Rust 2D vector graphics API. Paths, styles and a drawing c
 
 The crate is `no_std` with `alloc`. Numerics go through `libm`, so output is bit-identical on native and `wasm32` targets.
 
-Backends live in separate crates: `tpt-canvas-svg`, `tpt-canvas-pdf`, `tpt-canvas-raster`, `tpt-canvas-webgpu` (headless), `tpt-canvas-wgpu` and `tpt-canvas-canvas2d`.
+Backends live in separate crates: `tpt-canvas-svg`, `tpt-canvas-pdf`, `tpt-canvas-webgpu` (headless), `tpt-canvas-wgpu` and `tpt-canvas-canvas2d`. The raster backend is the sibling `tpt-raster` repo.
 
 ## Example
 

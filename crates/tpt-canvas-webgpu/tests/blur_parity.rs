@@ -4,7 +4,13 @@
 
 use tpt_canvas::blur::box_radii;
 use tpt_canvas::{Affine2, CanvasBackend, Color, FillRule, Paint, Path, PathBuilder};
-use tpt_canvas_raster::RasterBackend;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
+
+fn raster_surface(width: u32, height: u32) -> Surface<'static, Rgba32F> {
+    Surface::<Rgba32F>::new(width, height, ColorSpaceId::Srgb).expect("test size fits")
+}
 use tpt_canvas_webgpu::reference::{execute, Image};
 use tpt_canvas_webgpu::{Command, WebGpuBackend};
 
@@ -38,9 +44,9 @@ fn alpha_at(image: &Image, x: usize, y: usize) -> f32 {
 
 #[test]
 fn blurred_shape_matches_the_raster_backend() {
-    let mut raster = RasterBackend::new(W, H);
+    let mut raster = raster_surface(W, H);
     blurred_square(&mut raster);
-    let want = raster.into_pixmap().data;
+    let want = raster.premultiplied_pixels();
 
     let mut gpu = WebGpuBackend::new(W, H);
     blurred_square(&mut gpu);

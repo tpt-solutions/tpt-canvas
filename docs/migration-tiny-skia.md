@@ -45,9 +45,12 @@ tpt-canvas:
 
 ```rust
 use tpt_canvas::prelude::*;
-use tpt_canvas_raster::RasterBackend;
+use tpt_raster::codec::png::encode_surface;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
 
-let mut ctx = Context::new(RasterBackend::new(200, 100));
+let mut ctx = Context::new(Surface::<Rgba32F>::new(200, 100, ColorSpaceId::Srgb).unwrap());
 ctx.set_fill_paint(Paint::solid(Color::from_rgb8(51, 102, 230)));
 ctx.fill_rect(10.0, 10.0, 80.0, 40.0);
 
@@ -61,14 +64,14 @@ ctx.set_stroke_style(StrokeStyle {
     dash_offset: 0.0,
 });
 ctx.stroke_path(&curve);
-let png: Vec<u8> = ctx.into_backend().into_pixmap().to_png();
+let png: Vec<u8> = encode_surface(&ctx.into_backend());
 ```
 
 ## Call-by-call mapping
 
 | tiny-skia | tpt-canvas |
 |---|---|
-| `Pixmap::new(w, h)` | `Context::new(RasterBackend::new(w, h))` |
+| `Pixmap::new(w, h)` | `Context::new(Surface::<Rgba32F>::new(w, h, ColorSpaceId::Srgb))` |
 | `pixmap.fill_path(&path, &paint, rule, transform, mask)` | `ctx.fill_path(&path)`, with the paint, rule and transform set on the context |
 | `pixmap.stroke_path(&path, &paint, &stroke, transform, mask)` | `ctx.stroke_path(&path)`, with `set_stroke_paint` and `set_stroke_style` |
 | `pixmap.fill_rect(rect, &paint, transform, mask)` | `ctx.fill_rect(x, y, w, h)` |
@@ -106,8 +109,8 @@ let png: Vec<u8> = ctx.into_backend().into_pixmap().to_png();
 - **Masks.** tiny-skia's `Mask` is an 8-bit alpha buffer. tpt-canvas clips with paths,
   and it has no mask type.
 - **Images.** tiny-skia draws `Pixmap` shaders. tpt-canvas draws images registered with
-  `RasterBackend::add_image`, from a `Pixmap::from_rgba8`, with `draw_image` or an image
-  pattern. There is no image decoder.
+  `Surface::add_image` (the raster surface of `tpt-raster`), with `draw_image` or an image
+  pattern. PNG decoding is `tpt_raster::codec::png::decode_rgba8`.
 - **Text.** tiny-skia does not shape or draw text. tpt-canvas has `StrokeFont` for
   labels, and a `GlyphSource` seam for real fonts.
 - **Output.** tiny-skia writes pixels and PNG. tpt-canvas also writes SVG, PDF and

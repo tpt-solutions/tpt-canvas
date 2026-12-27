@@ -13,5 +13,5 @@ categories = ["graphics", "development-tools::testing"]
 
 [dependencies]
 tpt-canvas.workspace = true
-tpt-canvas-raster.workspace = true
+tpt-raster.workspace = true
 tpt-canvas-webgpu.workspace = true

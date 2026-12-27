@@ -280,7 +280,9 @@ pub fn run<B: CanvasBackend>(ctx: &mut Context<B>, commands: &[Command]) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tpt_canvas_raster::RasterBackend;
+    use tpt_raster::colour::ColorSpaceId;
+    use tpt_raster::pixel::Rgba32F;
+    use tpt_raster::Surface;
 
     #[test]
     fn parses_each_command_kind() {
@@ -361,18 +363,23 @@ mod tests {
     #[test]
     fn run_draws_a_filled_rectangle() {
         let cmds = parse("fill-color #0000ff\nrect 2 2 4 4").unwrap();
-        let mut ctx = Context::new(RasterBackend::new(8, 8));
+        let mut ctx = Context::new(Surface::<Rgba32F>::new(8, 8, ColorSpaceId::Srgb).unwrap());
         run(&mut ctx, &cmds);
-        let p = ctx.backend().pixmap().pixel(3, 3);
+        let p = ctx.backend().premultiplied_pixels()[3 * 8 + 3];
         assert!(p[2] > 0.99 && p[3] > 0.99, "pixel was {p:?}");
     }
 
     #[test]
     fn text_draws_glyph_pixels() {
         let cmds = parse("fill-color #000000\ntext 20 2 18 I").unwrap();
-        let mut ctx = Context::new(RasterBackend::new(40, 24));
+        let mut ctx = Context::new(Surface::<Rgba32F>::new(40, 24, ColorSpaceId::Srgb).unwrap());
         run(&mut ctx, &cmds);
-        let ink: f32 = ctx.backend().pixmap().data.iter().map(|p| p[3]).sum();
+        let ink: f32 = ctx
+            .backend()
+            .premultiplied_pixels()
+            .iter()
+            .map(|p| p[3])
+            .sum();
         assert!(ink > 10.0, "no glyph ink: {ink}");
     }
 }

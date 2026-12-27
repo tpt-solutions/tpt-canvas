@@ -17,7 +17,7 @@ ctx.fill_rect(10.0, 10.0, 80.0, 40.0);
 let svg = ctx.into_backend().finish();
 ```
 
-Swap `SvgBackend` for `PdfBackend`, `RasterBackend` or `DisplayList` and the same drawing
+Swap `SvgBackend` for `PdfBackend`, the raster surface or `DisplayList` and the same drawing
 code produces that output. `DisplayList` records calls so they can be replayed later or
 inspected (`crates/tpt-canvas-gallery/examples/display_dump.rs`).
 
@@ -77,23 +77,25 @@ Raster, SVG, PDF and Canvas2D draw registered images. Register pixels, then draw
 
 ```rust
 use tpt_canvas::ImageId;
-use tpt_canvas_raster::{Pixmap, RasterBackend};
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
 
-let mut raster = RasterBackend::new(64, 64);
-raster.add_image(ImageId(1), Pixmap::from_rgba8(2, 2, &rgba_bytes).unwrap());
+let mut raster = Surface::<Rgba32F>::new(64, 64, ColorSpaceId::Srgb).unwrap();
+raster.add_image(ImageId(1), image_2x2); // a `Surface<'static, Rgba8>`, 2 by 2
 ```
 
 Sampling is nearest-neighbour. A `Paint::Pattern` tiles the image, and `transform` maps
 image pixels into user space.
 
-To load a PNG, decode it with `Pixmap::from_png`, then register it the same way. The decoder
+To load a PNG, decode it with `tpt_raster::codec::png::decode_rgba8`, then register it the same way. The decoder
 supports every PNG colour type and bit depth, with all five row filters, palette transparency
 and CRC checks. It also reads interlaced (Adam7) files, and it keeps the high byte of
 16-bit samples. Decode errors are a `DecodeError`.
 
 ```rust
 let png = std::fs::read("logo.png")?;
-let logo = Pixmap::from_png(&png)?;
+let logo = tpt_raster::codec::png::decode_rgba8(&png)?;
 raster.add_image(ImageId(2), logo);
 ```
 

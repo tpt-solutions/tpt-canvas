@@ -3,7 +3,13 @@
 
 use tpt_canvas::testkit::fuzz;
 use tpt_canvas::{Affine2, CanvasBackend, Color, FillRule, Paint, Path, PathBuilder, StrokeStyle};
-use tpt_canvas_raster::RasterBackend;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
+
+fn raster_surface(width: u32, height: u32) -> Surface<'static, Rgba32F> {
+    Surface::<Rgba32F>::new(width, height, ColorSpaceId::Srgb).expect("test size fits")
+}
 use tpt_canvas_webgpu::reference::execute;
 use tpt_canvas_webgpu::WebGpuBackend;
 
@@ -25,9 +31,9 @@ fn star(points: &[(f32, f32)]) -> Path {
 
 /// Draws `scene` into both backends and returns (raster alpha, reference alpha) per pixel.
 fn both<F: Fn(&mut dyn CanvasBackend)>(scene: F) -> (Vec<f32>, Vec<f32>) {
-    let mut raster = RasterBackend::new(W, H);
+    let mut raster = raster_surface(W, H);
     scene(&mut raster);
-    let raster_alpha: Vec<f32> = raster.pixmap().data.iter().map(|p| p[3]).collect();
+    let raster_alpha: Vec<f32> = raster.premultiplied_pixels().iter().map(|p| p[3]).collect();
 
     let mut gpu = WebGpuBackend::new(W, H);
     scene(&mut gpu);

@@ -4,18 +4,40 @@
 use tpt_canvas::prelude::*;
 use tpt_canvas::{Affine2, CanvasBackend, ImageId};
 use tpt_canvas_pdf::PdfBackend;
-use tpt_canvas_raster::Pixmap;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba8;
+use tpt_raster::Surface;
+
+/// Builds an 8-bit RGBA surface from `width * height` straight-alpha pixels.
+fn surface_from_rgba8(width: u32, height: u32, rgba: &[u8]) -> Surface<'static, Rgba8> {
+    assert_eq!(rgba.len(), (width * height * 4) as usize);
+    let mut s = Surface::<Rgba8>::new(width, height, ColorSpaceId::Srgb).unwrap();
+    for (i, p) in rgba.as_chunks::<4>().0.iter().enumerate() {
+        let (x, y) = (i as u32 % width, i as u32 / width);
+        s.set_pixel(
+            x,
+            y,
+            Rgba8 {
+                r: p[0],
+                g: p[1],
+                b: p[2],
+                a: p[3],
+            },
+        );
+    }
+    s
+}
 
 fn text(bytes: Vec<u8>) -> String {
     String::from_utf8_lossy(&bytes).into_owned()
 }
 
-fn two_by_two() -> Pixmap {
+fn two_by_two() -> Surface<'static, Rgba8> {
     let rgba = [
         255, 0, 0, 255, 0, 255, 0, 255, //
         0, 0, 255, 255, 255, 255, 0, 255,
     ];
-    Pixmap::from_rgba8(2, 2, &rgba).unwrap()
+    surface_from_rgba8(2, 2, &rgba)
 }
 
 fn rect_path(x: f32, y: f32, w: f32, h: f32) -> Path {

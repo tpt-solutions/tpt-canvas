@@ -44,17 +44,20 @@ ctx.fill_rect(10.0, 10.0, 180.0, 80.0);
 let svg: String = ctx.into_backend().finish();
 ```
 
-Swap `SvgBackend` for `PdfBackend` or `RasterBackend` and the same drawing code produces that
-output. To get pixels from the raster backend:
+Swap `SvgBackend` for `PdfBackend` or the raster surface and the same drawing code produces that
+output. To get pixels from the raster backend, which is the `tpt-raster` crate:
 
 ```rust
 use tpt_canvas::prelude::*;
-use tpt_canvas_raster::RasterBackend;
+use tpt_raster::codec::png::encode_surface;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
 
-let mut ctx = Context::new(RasterBackend::new(200, 100));
+let mut ctx = Context::new(Surface::<Rgba32F>::new(200, 100, ColorSpaceId::Srgb).unwrap());
 ctx.set_fill_paint(Paint::solid(Color::rgb(0.2, 0.4, 0.9)));
 ctx.fill_rect(10.0, 10.0, 180.0, 80.0);
-let png: Vec<u8> = ctx.into_backend().into_pixmap().to_png();
+let png: Vec<u8> = encode_surface(&ctx.into_backend());
 ```
 
 Shadows and blend modes use the same calls on every backend:
@@ -98,7 +101,7 @@ The full table is in [docs/tour.md](docs/tour.md#what-each-backend-cant-draw-yet
 | `tpt-canvas` | Core: paths, arcs, flattening, stroker, styles, `Context`, `CanvasBackend`, `DisplayList`. `no_std` + `alloc`. |
 | `tpt-canvas-svg` | SVG backend. Keeps curves, emits gradients, clips, blend modes and blur filters. |
 | `tpt-canvas-pdf` | PDF backend. Content streams, shadings, ExtGState alpha and blend modes, xref. |
-| `tpt-canvas-raster` | Raster backend. Anti-aliased coverage, premultiplied RGBA f32, PNG output. |
+| `tpt-canvas-raster` | Retiring. The raster backend is now `tpt-raster` (sibling repo): anti-aliased coverage, straight-alpha RGBA f32 surfaces, PNG codec. |
 | `tpt-canvas-webgpu` | Headless WebGPU backend: stencil-then-cover command lists and a CPU executor. |
 | `tpt-canvas-wgpu` | wgpu adapter: runs the WebGPU command lists on a real GPU. |
 | `tpt-canvas-canvas2d` | Canvas2D backend for the browser (`wasm32` only). |

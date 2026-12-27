@@ -1,15 +1,31 @@
 //! Pattern paints in SVG: each registered image becomes a `<pattern>` tiled over user space.
 
 use tpt_canvas::{Affine2, CanvasBackend, Color, FillRule, ImageId, Paint, PathBuilder};
-use tpt_canvas_raster::Pixmap;
 use tpt_canvas_svg::SvgBackend;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba8;
+use tpt_raster::Surface;
 
-fn two_by_two() -> Pixmap {
+fn two_by_two() -> Surface<'static, Rgba8> {
     let rgba = [
         255, 0, 0, 255, 0, 255, 0, 255, //
         0, 0, 255, 255, 255, 255, 0, 255,
     ];
-    Pixmap::from_rgba8(2, 2, &rgba).unwrap()
+    let mut s = Surface::<Rgba8>::new(2, 2, ColorSpaceId::Srgb).unwrap();
+    for (i, p) in rgba.as_chunks::<4>().0.iter().enumerate() {
+        let (x, y) = (i as u32 % 2, i as u32 / 2);
+        s.set_pixel(
+            x,
+            y,
+            Rgba8 {
+                r: p[0],
+                g: p[1],
+                b: p[2],
+                a: p[3],
+            },
+        );
+    }
+    s
 }
 
 fn rect() -> tpt_canvas::path::Path {

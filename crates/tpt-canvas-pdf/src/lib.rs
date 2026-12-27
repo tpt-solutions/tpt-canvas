@@ -29,7 +29,9 @@ use tpt_canvas::{
     Affine2, BlendMode, CanvasBackend, Color, ColorSpace, FillRule, ImageRef, LineCap, LineJoin,
     Paint, Rect, SpreadMode, Stop, StrokeStyle, Vec2,
 };
-use tpt_canvas_raster::Pixmap;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::{Rgba32F, Rgba8};
+use tpt_raster::Surface;
 
 /// Decimal places written for every number.
 const PRECISION: usize = 4;
@@ -92,8 +94,8 @@ pub struct PdfBackend {
     shadings: Vec<String>,
     /// Images for blurred fills; resource name is `Im{index}`. Shared by every page.
     images: Vec<PdfImage>,
-    /// Pixmaps registered with `add_image`, drawn by `draw_image`.
-    registered: Vec<(ImageId, Pixmap)>,
+    /// Images registered with `add_image`, drawn by `draw_image`.
+    registered: Vec<(ImageId, Surface<'static, Rgba8>)>,
     /// Tiling patterns for `Paint::Pattern`. Each one belongs to the page it was used on.
     patterns: Vec<PdfPattern>,
     /// Transparency groups made by `pop_layer`. Each one belongs to the page it was used on.
@@ -139,7 +141,7 @@ impl PdfBackend {
 
     /// Registers pixels under `id` for `draw_image`. Replaces any image already registered
     /// under that id. Images are embedded as compressed image XObjects, one per draw.
-    pub fn add_image(&mut self, id: ImageId, image: Pixmap) {
+    pub fn add_image(&mut self, id: ImageId, image: Surface<'static, Rgba8>) {
         match self.registered.iter_mut().find(|(k, _)| *k == id) {
             Some(slot) => slot.1 = image,
             None => self.registered.push((id, image)),
@@ -513,14 +515,14 @@ impl PdfBackend {
         let image = match self.pattern_images.iter().find(|(k, _)| *k == id) {
             Some((_, index)) => *index,
             None => {
-                let (_, pixmap) = self.registered.iter().find(|(k, _)| *k == id)?;
-                if pixmap.width == 0 || pixmap.height == 0 {
+                let (_, surface) = self.registered.iter().find(|(k, _)| *k == id)?;
+                if surface.width() == 0 || surface.height() == 0 {
                     return None;
                 }
-                let made = PdfImage::from_premultiplied(
-                    pixmap.width,
-                    pixmap.height,
-                    pixmap.data.iter().copied(),
+                let made = PdfImage::from_straight(
+                    surface.width(),
+                    surface.height(),
+                    surface_pixels(surface),
                 );
                 self.images.push(made);
                 let index = self.images.len() - 1;
@@ -757,13 +759,21 @@ impl CanvasBackend for PdfBackend {
         }
         let (iw, ih) = (w as u32, h as u32);
         // One pixel per user unit, with the region's corner at the image origin.
-        let mut raster = tpt_canvas_raster::RasterBackend::new(iw, ih);
+        let Ok(mut raster) = Surface::<Rgba32F>::new(iw, ih, ColorSpaceId::Srgb) else {
+            self.unsupported += 1;
+            return;
+        };
         raster.push_transform(&Affine2::translate(-x0, -y0));
         raster.fill_path_blurred(path, paint, rule, sigma);
         raster.pop_transform();
-        let pixmap = raster.into_pixmap();
-
-        let image = PdfImage::from_premultiplied(iw, ih, pixmap.data.iter().copied());
+        let pixels = (0..ih).flat_map(|y| {
+            let r = &raster;
+            (0..iw).map(move |x| {
+                let p = r.get_pixel(x, y);
+                [p.r, p.g, p.b, p.a]
+            })
+        });
+        let image = PdfImage::from_straight(iw, ih, pixels);
         self.place_image(image, x0, y0, w, h);
     }
 
@@ -777,13 +787,13 @@ impl CanvasBackend for PdfBackend {
         if dst_rect.w == 0.0 || dst_rect.h == 0.0 {
             return;
         }
-        let Some((_, pixmap)) = self.registered.iter().find(|(k, _)| *k == image.id) else {
+        let Some((_, surface)) = self.registered.iter().find(|(k, _)| *k == image.id) else {
             self.unsupported += 1;
             let _ = writeln!(self.content, "% image {}: not registered", image.id.0);
             return;
         };
         // The source rectangle is snapped outwards to whole pixels, then cropped.
-        let (pw, ph) = (pixmap.width as f32, pixmap.height as f32);
+        let (pw, ph) = (surface.width() as f32, surface.height() as f32);
         let x0 = src_rect.x.floor().clamp(0.0, pw);
         let y0 = src_rect.y.floor().clamp(0.0, ph);
         let x1 = (src_rect.x + src_rect.w).ceil().clamp(0.0, pw);
@@ -792,10 +802,10 @@ impl CanvasBackend for PdfBackend {
             return;
         }
         let (x0, y0, x1, y1) = (x0 as u32, y0 as u32, x1 as u32, y1 as u32);
-        let cropped = PdfImage::from_premultiplied(
+        let cropped = PdfImage::from_straight(
             x1 - x0,
             y1 - y0,
-            (y0..y1).flat_map(|y| (x0..x1).map(move |x| pixmap.pixel(x, y))),
+            (y0..y1).flat_map(|y| (x0..x1).map(move |x| straight_f32(surface.get_pixel(x, y)))),
         );
         self.place_image(cropped, dst_rect.x, dst_rect.y, dst_rect.w, dst_rect.h);
     }
@@ -1200,20 +1210,30 @@ pub fn fmt_num(v: f32) -> String {
     s
 }
 
+/// Straight-alpha `[r, g, b, a]` in `0..=1` for an 8-bit pixel.
+fn straight_f32(p: Rgba8) -> [f32; 4] {
+    [
+        f32::from(p.r) / 255.0,
+        f32::from(p.g) / 255.0,
+        f32::from(p.b) / 255.0,
+        f32::from(p.a) / 255.0,
+    ]
+}
+
+/// The pixels of a surface as straight `[r, g, b, a]` in row-major order.
+fn surface_pixels<'s>(s: &'s Surface<'_, Rgba8>) -> impl Iterator<Item = [f32; 4]> + 's {
+    (0..s.height()).flat_map(move |y| (0..s.width()).map(move |x| straight_f32(s.get_pixel(x, y))))
+}
+
 impl PdfImage {
-    /// Builds an image from premultiplied pixels, one per pixel in row-major order.
-    fn from_premultiplied(width: u32, height: u32, pixels: impl Iterator<Item = [f32; 4]>) -> Self {
+    /// Builds an image from straight-alpha pixels, one per pixel in row-major order.
+    fn from_straight(width: u32, height: u32, pixels: impl Iterator<Item = [f32; 4]>) -> Self {
         let n = (width as usize) * (height as usize);
         let mut rgb = Vec::with_capacity(n * 3);
         let mut alpha = Vec::with_capacity(n);
         for p in pixels {
-            let a = p[3];
-            // Premultiplied to straight alpha, for the image colour.
-            for &channel in &p[..3] {
-                let v = if a > 0.0 { channel / a } else { 0.0 };
-                rgb.push(to_byte(v));
-            }
-            alpha.push(to_byte(a));
+            rgb.extend(p[..3].iter().map(|&c| to_byte(c)));
+            alpha.push(to_byte(p[3]));
         }
         PdfImage {
             width,
@@ -1255,7 +1275,7 @@ fn image_object_number(page_count: usize, index: usize) -> usize {
 /// A stream object with binary data, compressed with `FlateDecode`. `dict` is the dictionary
 /// without its closing `>>`.
 fn binary_stream(dict: &str, data: &[u8]) -> Vec<u8> {
-    let packed = tpt_canvas_raster::zlib_compress(data);
+    let packed = tpt_raster::codec::deflate::zlib_compress(data);
     let mut out = format!(
         "{dict} /Filter /FlateDecode /Length {} >>\nstream\n",
         packed.len()

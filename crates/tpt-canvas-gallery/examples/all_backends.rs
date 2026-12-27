@@ -6,8 +6,11 @@ use std::path::Path as FsPath;
 use tpt_canvas::path;
 use tpt_canvas::prelude::*;
 use tpt_canvas_pdf::PdfBackend;
-use tpt_canvas_raster::RasterBackend;
 use tpt_canvas_svg::SvgBackend;
+use tpt_raster::codec::png::encode_surface;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
 
 const W: f32 = 240.0;
 const H: f32 = 160.0;
@@ -61,11 +64,12 @@ fn main() -> std::io::Result<()> {
     scene(&mut pdf);
     fs::write(out.join("scene.pdf"), pdf.into_backend().finish())?;
 
-    let mut raster = Context::new(RasterBackend::new(W as u32, H as u32));
+    let mut raster =
+        Context::new(Surface::<Rgba32F>::new(W as u32, H as u32, ColorSpaceId::Srgb).unwrap());
     scene(&mut raster);
     fs::write(
         out.join("scene.png"),
-        raster.into_backend().into_pixmap().to_png(),
+        encode_surface(&raster.into_backend()),
     )?;
 
     println!(

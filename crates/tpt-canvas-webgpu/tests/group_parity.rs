@@ -2,7 +2,13 @@
 //! whole pixels, so coverage is exact on both backends.
 
 use tpt_canvas::{CanvasBackend, Color, FillRule, Paint, Path, PathBuilder};
-use tpt_canvas_raster::RasterBackend;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
+
+fn raster_surface(width: u32, height: u32) -> Surface<'static, Rgba32F> {
+    Surface::<Rgba32F>::new(width, height, ColorSpaceId::Srgb).expect("test size fits")
+}
 use tpt_canvas_webgpu::reference::execute;
 use tpt_canvas_webgpu::WebGpuBackend;
 
@@ -24,9 +30,9 @@ fn blue() -> Paint {
 }
 
 fn assert_same(name: &str, scene: impl Fn(&mut dyn CanvasBackend)) {
-    let mut raster = RasterBackend::new(W, H);
+    let mut raster = raster_surface(W, H);
     scene(&mut raster);
-    let want = raster.into_pixmap().data;
+    let want = raster.premultiplied_pixels();
 
     let mut gpu = WebGpuBackend::new(W, H);
     scene(&mut gpu);

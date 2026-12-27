@@ -5,7 +5,9 @@ use std::hint::black_box;
 use tpt_canvas::prelude::*;
 use tpt_canvas::stroke::stroke_outline;
 use tpt_canvas::tessellate::ear_clip;
-use tpt_canvas_raster::RasterBackend;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
 
 /// A closed star with `n` points, so the curve work scales with `n`.
 fn star(n: usize) -> Path {
@@ -67,10 +69,11 @@ fn bench_raster_fill(c: &mut Criterion) {
     let paint = Paint::solid(named::BLUE);
     c.bench_function("raster/fill_star32_256", |bench| {
         bench.iter(|| {
-            let mut ctx = Context::new(RasterBackend::new(256, 256));
+            let mut ctx =
+                Context::new(Surface::<Rgba32F>::new(256, 256, ColorSpaceId::Srgb).unwrap());
             ctx.set_fill_paint(paint.clone());
             ctx.fill_path(&path);
-            black_box(ctx.into_backend().into_pixmap())
+            black_box(ctx.into_backend())
         })
     });
 }

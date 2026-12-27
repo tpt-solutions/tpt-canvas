@@ -22,21 +22,27 @@ use std::path::Path;
 
 use tpt_canvas::testkit::check_golden;
 use tpt_canvas::Context;
-use tpt_canvas_raster::RasterBackend;
+use tpt_raster::codec::straight_rgba8;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
+
+/// The backend snapshots render into: 32-bit float straight-alpha pixels.
+type Target = Surface<'static, Rgba32F>;
+
+fn new_target(width: u32, height: u32) -> Target {
+    Surface::new(width, height, ColorSpaceId::Srgb).expect("snapshot size fits in memory")
+}
 
 /// Renders `scene` into a `width` x `height` raster and returns the golden encoding.
-pub fn render_bytes(
-    width: u32,
-    height: u32,
-    scene: impl FnOnce(&mut Context<RasterBackend>),
-) -> Vec<u8> {
-    let mut ctx = Context::new(RasterBackend::new(width, height));
+pub fn render_bytes(width: u32, height: u32, scene: impl FnOnce(&mut Context<Target>)) -> Vec<u8> {
+    let mut ctx = Context::new(new_target(width, height));
     scene(&mut ctx);
-    let pixmap = ctx.into_backend().into_pixmap();
+    let surface = ctx.into_backend();
     let mut out = Vec::with_capacity(8 + (width as usize) * (height as usize) * 4);
     out.extend_from_slice(&width.to_le_bytes());
     out.extend_from_slice(&height.to_le_bytes());
-    out.extend_from_slice(&pixmap.to_rgba8());
+    out.extend_from_slice(&straight_rgba8(&surface));
     out
 }
 
@@ -47,7 +53,7 @@ pub fn check_render(
     path: &Path,
     width: u32,
     height: u32,
-    scene: impl FnOnce(&mut Context<RasterBackend>),
+    scene: impl FnOnce(&mut Context<Target>),
 ) -> Result<(), String> {
     let bytes = render_bytes(width, height, scene);
     check_golden(path, &bytes)

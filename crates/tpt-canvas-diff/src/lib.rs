@@ -10,9 +10,11 @@
 #![warn(missing_docs)]
 
 use tpt_canvas::CanvasBackend;
-use tpt_canvas_raster::RasterBackend;
 use tpt_canvas_webgpu::reference::execute;
 use tpt_canvas_webgpu::WebGpuBackend;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
 
 /// Premultiplied RGBA, one entry per pixel, row-major.
 pub type Pixels = Vec<[f32; 4]>;
@@ -77,9 +79,10 @@ pub fn render_raster_and_webgpu<F>(width: u32, height: u32, scene: F) -> (Pixels
 where
     F: Fn(&mut dyn CanvasBackend),
 {
-    let mut raster = RasterBackend::new(width, height);
+    let mut raster = Surface::<Rgba32F>::new(width, height, ColorSpaceId::Srgb)
+        .expect("diff size fits in memory");
     scene(&mut raster);
-    let raster_pixels = raster.into_pixmap().data;
+    let raster_pixels = raster.premultiplied_pixels();
 
     let mut gpu = WebGpuBackend::new(width, height);
     scene(&mut gpu);

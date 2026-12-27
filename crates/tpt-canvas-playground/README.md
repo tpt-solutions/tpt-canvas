@@ -29,10 +29,12 @@ Parse errors report the 1-based line number.
 ```rust
 use tpt_canvas::Context;
 use tpt_canvas_playground::{parse, run};
-use tpt_canvas_raster::RasterBackend;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
 
 let commands = parse("fill-color #3366cc\nrect 10 10 80 40\ncircle 60 80 20").unwrap();
-let mut ctx = Context::new(RasterBackend::new(120, 120));
+let mut ctx = Context::new(Surface::<Rgba32F>::new(120, 120, ColorSpaceId::Srgb).unwrap());
 run(&mut ctx, &commands);
 ```
 

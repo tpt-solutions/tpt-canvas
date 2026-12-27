@@ -13,4 +13,4 @@ categories = ["graphics", "development-tools::testing"]
 
 [dependencies]
 tpt-canvas = { workspace = true, features = ["testkit"] }
-tpt-canvas-raster.workspace = true
+tpt-raster.workspace = true

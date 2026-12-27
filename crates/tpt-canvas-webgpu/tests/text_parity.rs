@@ -4,7 +4,13 @@
 
 use tpt_canvas::text::{GlyphId, ShapedRun, StrokeFont};
 use tpt_canvas::{Color, Context, GlyphSource, Paint, Path, PathBuilder, Vec2};
-use tpt_canvas_raster::RasterBackend;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
+
+fn raster_surface(width: u32, height: u32) -> Surface<'static, Rgba32F> {
+    Surface::<Rgba32F>::new(width, height, ColorSpaceId::Srgb).expect("test size fits")
+}
 use tpt_canvas_webgpu::reference::execute;
 use tpt_canvas_webgpu::WebGpuBackend;
 
@@ -49,14 +55,14 @@ fn square_run() -> ShapedRun {
 
 #[test]
 fn glyph_runs_match_the_raster_backend() {
-    let mut raster = RasterBackend::new(W, H);
+    let mut raster = raster_surface(W, H);
     {
         let mut ctx = Context::new(&mut raster);
         ctx.set_glyph_source(Box::new(BlockFont));
         ctx.set_fill_paint(Paint::Solid(Color::BLACK));
         ctx.draw_glyphs(&square_run());
     }
-    let want = raster.into_pixmap().data;
+    let want = raster.premultiplied_pixels();
 
     let mut gpu = WebGpuBackend::new(W, H);
     {
@@ -88,7 +94,7 @@ fn glyph_runs_match_the_raster_backend() {
 
 #[test]
 fn a_run_without_a_source_is_counted_as_on_raster() {
-    let mut raster = RasterBackend::new(W, H);
+    let mut raster = raster_surface(W, H);
     Context::new(&mut raster).draw_glyphs(&square_run());
     let mut gpu = WebGpuBackend::new(W, H);
     Context::new(&mut gpu).draw_glyphs(&square_run());

@@ -16,4 +16,4 @@ libm.workspace = true
 tpt-canvas.workspace = true
 
 [dev-dependencies]
-tpt-canvas-raster.workspace = true
+tpt-raster.workspace = true

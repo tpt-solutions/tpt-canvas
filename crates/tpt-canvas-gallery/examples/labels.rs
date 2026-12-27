@@ -6,8 +6,11 @@ use std::path::Path as FsPath;
 
 use tpt_canvas::prelude::*;
 use tpt_canvas::text::{ShapedRun, StrokeFont};
-use tpt_canvas_raster::RasterBackend;
 use tpt_canvas_svg::SvgBackend;
+use tpt_raster::codec::png::encode_surface;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
 
 const W: f32 = 360.0;
 const H: f32 = 150.0;
@@ -47,11 +50,12 @@ fn main() -> std::io::Result<()> {
     scene(&mut svg);
     fs::write(out.join("labels.svg"), svg.into_backend().finish())?;
 
-    let mut raster = Context::new(RasterBackend::new(W as u32, H as u32));
+    let mut raster =
+        Context::new(Surface::<Rgba32F>::new(W as u32, H as u32, ColorSpaceId::Srgb).unwrap());
     scene(&mut raster);
     fs::write(
         out.join("labels.png"),
-        raster.into_backend().into_pixmap().to_png(),
+        encode_surface(&raster.into_backend()),
     )?;
 
     println!("wrote labels.svg and labels.png to gallery-out");

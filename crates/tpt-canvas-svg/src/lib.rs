@@ -21,7 +21,10 @@ use tpt_canvas::{
     Affine2, BlendMode, CanvasBackend, Color, ColorSpace, FillRule, ImageRef, LineCap, LineJoin,
     Paint, Rect, SpreadMode, Stop, StrokeStyle,
 };
-use tpt_canvas_raster::Pixmap;
+use tpt_raster::codec::png::encode_surface;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba8;
+use tpt_raster::Surface;
 
 /// Standard base64 with padding, for data URIs.
 fn base64(bytes: &[u8]) -> String {
@@ -58,8 +61,8 @@ pub struct SvgBackend {
     depth: usize,
     next_id: u32,
     unsupported: u32,
-    /// Pixmaps registered with `add_image`, drawn by `draw_image` as PNG data URIs.
-    registered: Vec<(ImageId, Pixmap)>,
+    /// Images registered with `add_image`, drawn by `draw_image` as PNG data URIs.
+    registered: Vec<(ImageId, Surface<'static, Rgba8>)>,
     /// Pattern definitions already written: (image, matrix, id). Reused by later fills.
     patterns: Vec<(ImageId, String, String)>,
     blend: BlendMode,
@@ -84,7 +87,7 @@ impl SvgBackend {
 
     /// Registers pixels under `id` for `draw_image`. Replaces any image already registered under
     /// that id. Each draw embeds the cropped pixels as a PNG data URI.
-    pub fn add_image(&mut self, id: ImageId, image: Pixmap) {
+    pub fn add_image(&mut self, id: ImageId, image: Surface<'static, Rgba8>) {
         match self.registered.iter_mut().find(|(k, _)| *k == id) {
             Some(slot) => slot.1 = image,
             None => self.registered.push((id, image)),
@@ -203,7 +206,7 @@ impl SvgBackend {
                     .registered
                     .iter()
                     .find(|(k, _)| k == image)
-                    .map(|(_, p)| (p.width, p.height, p.to_png()))
+                    .map(|(_, p)| (p.width(), p.height(), encode_surface(p)))
                 else {
                     self.unsupported += 1;
                     return format!(r#"{attr}="none""#);
@@ -341,7 +344,7 @@ impl CanvasBackend for SvgBackend {
             return;
         };
         // The source rectangle is snapped outwards to whole pixels, then cropped and encoded.
-        let (pw, ph) = (pixmap.width as f32, pixmap.height as f32);
+        let (pw, ph) = (pixmap.width() as f32, pixmap.height() as f32);
         let x0 = src_rect.x.floor().clamp(0.0, pw) as u32;
         let y0 = src_rect.y.floor().clamp(0.0, ph) as u32;
         let x1 = (src_rect.x + src_rect.w).ceil().clamp(0.0, pw) as u32;
@@ -349,13 +352,16 @@ impl CanvasBackend for SvgBackend {
         if x1 <= x0 || y1 <= y0 {
             return;
         }
-        let mut crop = Pixmap::new(x1 - x0, y1 - y0);
+        let Ok(mut crop) = Surface::<Rgba8>::new(x1 - x0, y1 - y0, ColorSpaceId::Srgb) else {
+            self.unsupported += 1;
+            return;
+        };
         for y in y0..y1 {
             for x in x0..x1 {
-                crop.data[((y - y0) * (x1 - x0) + (x - x0)) as usize] = pixmap.pixel(x, y);
+                crop.set_pixel(x - x0, y - y0, pixmap.get_pixel(x, y));
             }
         }
-        let uri = format!("data:image/png;base64,{}", base64(&crop.to_png()));
+        let uri = format!("data:image/png;base64,{}", base64(&encode_surface(&crop)));
         // Nearest-neighbour sampling, as the raster backend does.
         let _ = writeln!(
             self.body,

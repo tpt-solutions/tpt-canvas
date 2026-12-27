@@ -2,20 +2,47 @@
 //! on whole pixels, so coverage is exact on both and the pixels can be compared tightly.
 
 use tpt_canvas::{Affine2, CanvasBackend, FillRule, ImageId, Paint, Path, PathBuilder};
-use tpt_canvas_raster::{Pixmap, RasterBackend};
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
+
+fn raster_surface(width: u32, height: u32) -> Surface<'static, Rgba32F> {
+    Surface::<Rgba32F>::new(width, height, ColorSpaceId::Srgb).expect("test size fits")
+}
+
+/// Builds an 8-bit RGBA image as a straight-alpha float surface.
+fn surface_from_rgba8(width: u32, height: u32, rgba: &[u8]) -> Surface<'static, Rgba32F> {
+    assert_eq!(rgba.len(), (width * height * 4) as usize);
+    let mut s = raster_surface(width, height);
+    for (i, p) in rgba.as_chunks::<4>().0.iter().enumerate() {
+        let (x, y) = (i as u32 % width, i as u32 / width);
+        let c = |v: u8| f32::from(v) / 255.0;
+        s.set_pixel(
+            x,
+            y,
+            Rgba32F {
+                r: c(p[0]),
+                g: c(p[1]),
+                b: c(p[2]),
+                a: c(p[3]),
+            },
+        );
+    }
+    s
+}
 use tpt_canvas_webgpu::reference::execute;
 use tpt_canvas_webgpu::WebGpuBackend;
 
 const W: u32 = 40;
 const H: u32 = 40;
 
-fn tile() -> Pixmap {
+fn tile() -> Surface<'static, Rgba32F> {
     // A 3 by 2 image with translucent pixels, so the alpha path is exercised too.
     let rgba = [
         255, 0, 0, 255, 0, 255, 0, 128, 0, 0, 255, 255, //
         255, 255, 0, 64, 255, 0, 255, 255, 0, 255, 255, 255,
     ];
-    Pixmap::from_rgba8(3, 2, &rgba).expect("valid size")
+    surface_from_rgba8(3, 2, &rgba)
 }
 
 fn rect(x: f32, y: f32, w: f32, h: f32) -> Path {
@@ -33,17 +60,22 @@ fn paint(transform: Affine2) -> Paint {
 
 fn assert_same(name: &str, transform: Affine2) {
     let image = tile();
-    let mut raster = RasterBackend::new(W, H);
-    raster.add_image(ImageId(4), image.clone());
+    let mut raster = raster_surface(W, H);
+    raster.add_image(ImageId(4), tile());
     raster.fill_path(
         &rect(4.0, 4.0, 32.0, 32.0),
         &paint(transform),
         FillRule::NonZero,
     );
-    let want = raster.into_pixmap().data;
+    let want = raster.premultiplied_pixels();
 
     let mut gpu = WebGpuBackend::new(W, H);
-    assert!(gpu.add_image(ImageId(4), image.width, image.height, image.data.clone()));
+    assert!(gpu.add_image(
+        ImageId(4),
+        image.width(),
+        image.height(),
+        image.premultiplied_pixels()
+    ));
     gpu.fill_path(
         &rect(4.0, 4.0, 32.0, 32.0),
         &paint(transform),
@@ -101,16 +133,21 @@ fn assert_image_same(name: &str, src: tpt_canvas::Rect, dst: tpt_canvas::Rect) {
     let image = tile();
     let r = ImageRef {
         id: ImageId(4),
-        width: image.width,
-        height: image.height,
+        width: image.width(),
+        height: image.height(),
     };
-    let mut raster = RasterBackend::new(W, H);
-    raster.add_image(ImageId(4), image.clone());
+    let mut raster = raster_surface(W, H);
+    raster.add_image(ImageId(4), tile());
     raster.draw_image(&r, src, dst);
-    let want = raster.into_pixmap().data;
+    let want = raster.premultiplied_pixels();
 
     let mut gpu = WebGpuBackend::new(W, H);
-    assert!(gpu.add_image(ImageId(4), image.width, image.height, image.data.clone()));
+    assert!(gpu.add_image(
+        ImageId(4),
+        image.width(),
+        image.height(),
+        image.premultiplied_pixels()
+    ));
     gpu.draw_image(&r, src, dst);
     assert_eq!(
         gpu.draw_list().unsupported,

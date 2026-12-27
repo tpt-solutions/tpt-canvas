@@ -8,8 +8,11 @@ use std::path::Path as FsPath;
 use tpt_canvas::prelude::*;
 use tpt_canvas::{BlendMode, Shadow};
 use tpt_canvas_pdf::PdfBackend;
-use tpt_canvas_raster::RasterBackend;
 use tpt_canvas_svg::SvgBackend;
+use tpt_raster::codec::png::encode_surface;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
 
 const W: f32 = 360.0;
 const H: f32 = 200.0;
@@ -81,9 +84,10 @@ fn main() -> std::io::Result<()> {
     scene(&mut svg);
     fs::write(out.join("hero.svg"), svg.into_backend().finish())?;
 
-    let mut raster = Context::new(RasterBackend::new(W as u32, H as u32));
+    let mut raster =
+        Context::new(Surface::<Rgba32F>::new(W as u32, H as u32, ColorSpaceId::Srgb).unwrap());
     scene(&mut raster);
-    let png = raster.into_backend().into_pixmap().to_png();
+    let png = encode_surface(&raster.into_backend());
     fs::write(out.join("hero.png"), png)?;
 
     // The same scene as a PDF, for checking the blurred shadow as an embedded image.
