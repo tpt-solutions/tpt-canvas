@@ -1,6 +1,6 @@
 [package]
 name = "tpt-canvas-wgpu"
-description = "wgpu adapter for tpt-canvas: executes WebGPU draw lists with stencil-then-cover on a real GPU."
+description = "GPU adapter for tpt-canvas: executes WebGPU draw lists with stencil-then-cover on tpt-prism."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,14 +8,16 @@ publish.workspace = true
 license.workspace = true
 repository.workspace = true
 readme = "README.md"
-keywords = ["wgpu", "gpu", "webgpu", "2d", "canvas"]
+keywords = ["gpu", "vulkan", "webgpu", "2d", "canvas"]
 categories = ["graphics", "rendering::graphics-api"]
 
 [dependencies]
-pollster = "1.0"
 tpt-canvas.workspace = true
 tpt-canvas-webgpu.workspace = true
-wgpu = "30"
+tpt-prism-command = { path = "../../../tpt-prism/crates/tpt-prism-command" }
+tpt-prism-gpu = { path = "../../../tpt-prism/crates/tpt-prism-gpu" }
+tpt-prism-image = { path = "../../../tpt-prism/crates/tpt-prism-image" }
+tpt-prism-pipeline = { path = "../../../tpt-prism/crates/tpt-prism-pipeline" }
 
 [dev-dependencies]
 tpt-canvas-text.workspace = true

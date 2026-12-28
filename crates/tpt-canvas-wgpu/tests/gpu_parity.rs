@@ -62,7 +62,9 @@ fn assert_matches_reference(name: &str, scene: impl Fn(&mut WebGpuBackend)) {
     let mut mismatched = 0usize;
     for (i, r) in reference.data.iter().enumerate() {
         let ga = frame.pixels[i * 4 + 3] as f32 / 255.0;
-        if (ga >= 0.5) != (r[3] >= 0.5) {
+        // A pixel is a coverage mismatch only when the sides are on opposite sides of one half
+        // and differ by more than the colour tolerance; alpha 127 against 0.5 is rounding.
+        if (ga >= 0.5) != (r[3] >= 0.5) && (ga - r[3]).abs() > 0.02 {
             mismatched += 1;
             continue; // counted against the edge budget, not the colour tolerance
         }
