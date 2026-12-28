@@ -14,10 +14,10 @@ categories = ["graphics", "rendering::graphics-api"]
 [dependencies]
 tpt-canvas.workspace = true
 tpt-canvas-webgpu.workspace = true
-tpt-prism-command = { path = "../../../tpt-prism/crates/tpt-prism-command" }
-tpt-prism-gpu = { path = "../../../tpt-prism/crates/tpt-prism-gpu" }
-tpt-prism-image = { path = "../../../tpt-prism/crates/tpt-prism-image" }
-tpt-prism-pipeline = { path = "../../../tpt-prism/crates/tpt-prism-pipeline" }
+tpt-prism-command.workspace = true
+tpt-prism-gpu.workspace = true
+tpt-prism-image.workspace = true
+tpt-prism-pipeline.workspace = true
 
 [dev-dependencies]
 tpt-canvas-text.workspace = true

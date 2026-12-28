@@ -26,6 +26,10 @@ mod shaders;
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use shaders::{
+    FS_BLUR, FS_CLIP, FS_COMPOSITE, FS_EMPTY, FS_FILL, FS_FILL_BLEND, FS_MASK_FILL,
+    FS_MASK_FILL_BLEND, VS_MAIN,
+};
 use tpt_canvas::color::srgb_to_linear;
 use tpt_canvas::{
     Affine2, BlendMode, Color, ColorSpace, FillRule, ImageId, Paint, Rect, SpreadMode, Vec2,
@@ -41,12 +45,8 @@ use tpt_prism_pipeline::bindings::{
 use tpt_prism_pipeline::{
     with_render_pass, AttachmentDesc, BlendState, ColorBlendState, ColorWriteMask, CompareOp,
     DepthStencilState, GraphicsPipeline, GraphicsPipelineDesc, LoadOp, RasterizationState,
-    RenderPassDesc, Scissor, Shader, StencilFaceState, StencilOp, StencilState,
-    StoreOp, VertexAttribute, VertexBinding, VertexFormat, VertexInputState, Viewport,
-};
-use shaders::{
-    FS_BLUR, FS_CLIP, FS_COMPOSITE, FS_EMPTY, FS_FILL, FS_FILL_BLEND, FS_MASK_FILL,
-    FS_MASK_FILL_BLEND, VS_MAIN,
+    RenderPassDesc, Scissor, Shader, StencilFaceState, StencilOp, StencilState, StoreOp,
+    VertexAttribute, VertexBinding, VertexFormat, VertexInputState, Viewport,
 };
 
 /// Maximum gradient stops the shader can hold.
@@ -345,7 +345,12 @@ fn full_view(texture: &Texture) -> Result<tpt_prism_image::ImageView<'_>, GpuErr
 }
 
 /// Allocates and registers a texture with no contents.
-fn new_texture(device: &Device, width: u32, height: u32, format: Format) -> Result<Texture, GpuError> {
+fn new_texture(
+    device: &Device,
+    width: u32,
+    height: u32,
+    format: Format,
+) -> Result<Texture, GpuError> {
     let mut memory = device.texture_memory();
     let texture = Texture::new(
         &mut memory,
@@ -406,7 +411,13 @@ fn buffer(device: &Device, bytes: &[u8], arena: &mut Arena) -> Result<Allocation
 }
 
 /// Copies the top-left `width` x `height` of `src` into `dst`, between passes.
-fn copy(device: &Device, src: &Texture, dst: &Texture, width: u32, height: u32) -> Result<(), GpuError> {
+fn copy(
+    device: &Device,
+    src: &Texture,
+    dst: &Texture,
+    width: u32,
+    height: u32,
+) -> Result<(), GpuError> {
     let commands = CommandEncoder::new()
         .copy_texture(src, dst, width, height)
         .finish();
@@ -655,15 +666,29 @@ impl GpuRenderer {
                 Command::BeginGroup => {
                     let group = new_texture(device, w, h, COLOR)?;
                     // A pass with no draws clears the new layer to transparent.
-                    run_pass(device, &vertices, w, h, &group, LoadOp::Clear, &depth, LoadOp::Load, &[])?;
+                    run_pass(
+                        device,
+                        &vertices,
+                        w,
+                        h,
+                        &group,
+                        LoadOp::Clear,
+                        &depth,
+                        LoadOp::Load,
+                        &[],
+                    )?;
                     groups.push(group);
                 }
                 Command::EndGroup { alpha } => {
-                    let group = groups.pop().ok_or(GpuError::Device(
-                        "EndGroup without a BeginGroup".into(),
-                    ))?;
+                    let group = groups
+                        .pop()
+                        .ok_or(GpuError::Device("EndGroup without a BeginGroup".into()))?;
                     let parent: &Texture = groups.last().unwrap_or(&target);
-                    let alpha = buffer(device, &bytes_of_f32([alpha, 0.0, 0.0, 0.0].into_iter()), arena)?;
+                    let alpha = buffer(
+                        device,
+                        &bytes_of_f32([alpha, 0.0, 0.0, 0.0].into_iter()),
+                        arena,
+                    )?;
                     run_pass(
                         device,
                         &vertices,
@@ -767,8 +792,11 @@ impl GpuRenderer {
                     // A horizontal then a vertical box pass for each radius. A zero radius does
                     // nothing, so it is skipped. Each pass reads one texture and writes the other.
                     for &r in radii.iter().filter(|&&r| r > 0) {
-                        for (src, dst, dir) in [(&mask, &scratch, [1u32, 0]), (&scratch, &mask, [0, 1])] {
-                            let params = buffer(device, &bytes_of_u32(&[r, dir[0], dir[1], 0]), arena)?;
+                        for (src, dst, dir) in
+                            [(&mask, &scratch, [1u32, 0]), (&scratch, &mask, [0, 1])]
+                        {
+                            let params =
+                                buffer(device, &bytes_of_u32(&[r, dir[0], dir[1], 0]), arena)?;
                             run_pass(
                                 device,
                                 &vertices,
@@ -780,7 +808,10 @@ impl GpuRenderer {
                                 LoadOp::Load,
                                 &[
                                     Op::Pipe(Pipe::Blur),
-                                    Op::Bind(vec![(6, Res::Texture(src)), (8, Res::Uniform(params))]),
+                                    Op::Bind(vec![
+                                        (6, Res::Texture(src)),
+                                        (8, Res::Uniform(params)),
+                                    ]),
                                     Op::Draw { first: q, count: 6 },
                                 ],
                             )?;
@@ -820,7 +851,8 @@ impl GpuRenderer {
                             ],
                         )?;
                     } else {
-                        let mode = buffer(device, &bytes_of_u32(&[blend_index(blend), 0, 0, 0]), arena)?;
+                        let mode =
+                            buffer(device, &bytes_of_u32(&[blend_index(blend), 0, 0, 0]), arena)?;
                         // The blend reads the canvas as it was before this shadow.
                         copy(device, cur, &dst_copy, w, h)?;
                         run_pass(
@@ -867,7 +899,8 @@ impl GpuRenderer {
                         arena,
                     )?;
                     let clip_tex = clip.map_or(&self.white, |c| &layers[c as usize]);
-                    let mode = buffer(device, &bytes_of_u32(&[blend_index(blend), 0, 0, 0]), arena)?;
+                    let mode =
+                        buffer(device, &bytes_of_u32(&[blend_index(blend), 0, 0, 0]), arena)?;
                     let pipe = match rule {
                         FillRule::NonZero => Pipe::BlendNonzero,
                         FillRule::EvenOdd => Pipe::BlendEvenodd,
@@ -974,7 +1007,9 @@ impl GpuRenderer {
         arena.textures.push(depth);
         arena.textures.push(dst_copy);
         arena.textures.extend(layers);
-        arena.textures.extend(images.into_iter().map(|(_, _, _, t)| t));
+        arena
+            .textures
+            .extend(images.into_iter().map(|(_, _, _, t)| t));
         arena.textures.extend(groups);
         Ok(pixels)
     }

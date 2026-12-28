@@ -30,19 +30,18 @@ libm = "0.2"
 tpt-canvas = { path = "crates/tpt-canvas" }
 tpt-canvas-raster = { path = "crates/tpt-canvas-raster" }
 tpt-raster = { git = "https://github.com/tpt-solutions/tpt-raster", rev = "30fa925e1c88912812744b83fc52b071ed425950" }
+tpt-prism-command = { git = "https://github.com/tpt-solutions/tpt-prism", rev = "5910054ad40c73e1a4b5818cc67b7827fb263c38" }
+tpt-prism-gpu = { git = "https://github.com/tpt-solutions/tpt-prism", rev = "5910054ad40c73e1a4b5818cc67b7827fb263c38" }
+tpt-prism-image = { git = "https://github.com/tpt-solutions/tpt-prism", rev = "5910054ad40c73e1a4b5818cc67b7827fb263c38" }
+tpt-prism-pipeline = { git = "https://github.com/tpt-solutions/tpt-prism", rev = "5910054ad40c73e1a4b5818cc67b7827fb263c38" }
 tpt-canvas-webgpu = { path = "crates/tpt-canvas-webgpu" }
 tpt-canvas-text = { path = "crates/tpt-canvas-text" }
 
 [profile.test]
 opt-level = 1
 
-# Sibling repos are fetched from GitHub. These patches point them at the local checkouts for
-# development, so the crates here share one copy of each.
-[patch."https://github.com/tpt-solutions/tpt-raster"]
-tpt-raster = { path = "../tpt-raster/tpt-raster" }
-
+# Share one copy of the in-repo tpt-canvas crate with the git copy that tpt-raster depends on.
+# The sibling repos (tpt-raster, tpt-colour) are not patched to local paths: CI has no
+# sibling checkouts, so they build from their pinned git revs.
 [patch."https://github.com/tpt-solutions/tpt-canvas"]
 tpt-canvas = { path = "crates/tpt-canvas" }
-
-[patch."https://github.com/tpt-solutions/tpt-colour"]
-tpt-colour = { path = "../tpt-colour/crates/tpt-colour" }
