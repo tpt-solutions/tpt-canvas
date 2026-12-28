@@ -220,7 +220,7 @@ fn dash_polyline(poly: &Polyline, pattern: &[f32], offset: f32) -> Vec<Vec<Vec2>
     if pts.is_empty() {
         return pieces;
     }
-    let mut on = idx % 2 == 0;
+    let mut on = idx.is_multiple_of(2);
     let mut current: Vec<Vec2> = if on { vec![pts[0]] } else { Vec::new() };
     let seg_total = if poly.closed {
         pts.len()

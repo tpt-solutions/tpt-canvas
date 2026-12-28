@@ -46,7 +46,12 @@ unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 # tpt-text is not on crates.io yet; crates/tpt-canvas-text and crates/tpt-canvas-wgpu pin it to a rev.
+# tpt-raster tracks its master branch; tpt-prism is pinned by rev in the root Cargo.toml.
+# tpt-colour is pulled in transitively through tpt-raster.
 allow-git = [
     "https://github.com/tpt-solutions/tpt-text",
     "https://github.com/tpt-solutions/tpt-benchmark",
+    "https://github.com/tpt-solutions/tpt-raster",
+    "https://github.com/tpt-solutions/tpt-prism",
+    "https://github.com/tpt-solutions/tpt-colour",
 ]

@@ -167,6 +167,13 @@ jobs:
         with:
           tool: cargo-llvm-cov
 
+      # The wgpu parity tests run under coverage too. Without a Vulkan driver, instance creation
+      # fails with a device error (not NoAdapter), so the tests panic instead of skipping.
+      - name: Install software Vulkan (lavapipe)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1
+
       - name: Coverage (lcov)
         run: cargo llvm-cov --workspace --lcov --output-path lcov.info
 
@@ -201,8 +208,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
 
-      - name: Benchmarks, one iteration each
-        run: cargo bench -p tpt-canvas-bench -- --test
+      - name: Benchmarks, quick run
+        run: cargo bench -p tpt-canvas-bench --bench pipeline -- --quick
 
   bench-regression:
     # Times the pipeline benchmarks on the base branch and on this pull request, then fails when
@@ -217,15 +224,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Save the base branch timings
-        run: cargo bench -p tpt-canvas-bench --bench pipeline -- --save-baseline base --warm-up-time 1 --measurement-time 3
+        run: cargo bench -p tpt-canvas-bench --bench pipeline -- --save-baseline base
 
       # clean: false keeps target/, which holds the saved baseline.
       - uses: actions/checkout@v7
         with:
           clean: false
 
+      # The harness exits non-zero when a benchmark is significantly slower than the baseline by
+      # more than --threshold percent (here 50).
       - name: Time this pull request against the base
-        run: cargo bench -p tpt-canvas-bench --bench pipeline -- --baseline base --warm-up-time 1 --measurement-time 3
-
-      - name: Compare
-        run: python3 scripts/bench_compare.py base --threshold 0.5
+        run: cargo bench -p tpt-canvas-bench --bench pipeline -- --baseline base --threshold 50

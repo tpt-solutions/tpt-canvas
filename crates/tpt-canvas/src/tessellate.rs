@@ -36,7 +36,9 @@ impl Triangulation {
     /// Sum of the (unsigned) areas of all triangles.
     pub fn area(&self) -> f32 {
         self.indices
-            .chunks_exact(3)
+            .as_chunks::<3>()
+            .0
+            .iter()
             .map(|t| {
                 let a = self.positions[t[0] as usize];
                 let b = self.positions[t[1] as usize];
@@ -64,7 +66,7 @@ fn clean(ring: &[Vec2]) -> Vec<Vec2> {
         if !(p.x.is_finite() && p.y.is_finite()) {
             continue;
         }
-        if out.last().map_or(true, |q| q.distance(p) > EPS) {
+        if out.last().is_none_or(|q| q.distance(p) > EPS) {
             out.push(p);
         }
     }
