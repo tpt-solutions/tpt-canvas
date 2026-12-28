@@ -207,7 +207,7 @@ impl WebGpuBackend {
             let t = fan(poly);
             let base = self.list.positions.len() as u32;
             self.list.positions.extend_from_slice(&t.positions);
-            for tri in t.indices.chunks_exact(3) {
+            for tri in t.indices.as_chunks::<3>().0 {
                 let (a, b, c) = (
                     t.positions[tri[0] as usize],
                     t.positions[tri[1] as usize],

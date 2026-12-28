@@ -59,7 +59,7 @@ pub fn execute(list: &DrawList) -> Image {
             } => {
                 let mut mask = vec![false; w * h];
                 for_each_pixel(list, bounds, |idx, p| {
-                    let inside_parent = parent.map_or(true, |pl| layers[pl as usize][idx]);
+                    let inside_parent = parent.is_none_or(|pl| layers[pl as usize][idx]);
                     mask[idx] = inside_parent && covered(list, tris, rule, p);
                 });
                 layers[layer as usize] = mask;
@@ -172,7 +172,7 @@ fn covered(list: &DrawList, tris: TriRange, rule: FillRule, p: Vec2) -> bool {
     let start = tris.first as usize;
     let end = start + tris.count as usize;
     let mut winding = 0i32;
-    for t in list.indices[start..end].chunks_exact(3) {
+    for t in list.indices[start..end].as_chunks::<3>().0 {
         winding += triangle_contribution(
             list.positions[t[0] as usize],
             list.positions[t[1] as usize],
