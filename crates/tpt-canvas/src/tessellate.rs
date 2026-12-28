@@ -395,7 +395,9 @@ mod tests {
         let t = fan(&l);
         let fan_winding = |p: Vec2| -> i32 {
             t.indices
-                .chunks_exact(3)
+                .as_chunks::<3>()
+                .0
+                .iter()
                 .map(|tri| {
                     let (a, b, c) = (
                         t.positions[tri[0] as usize],
