@@ -59,25 +59,27 @@ impl BarChart {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tpt_canvas_raster::RasterBackend;
+    use tpt_raster::colour::ColorSpaceId;
+    use tpt_raster::pixel::Rgba32F;
+    use tpt_raster::Surface;
 
     #[test]
     fn tallest_bar_reaches_the_top_of_the_plot() {
         let chart = BarChart::new(vec![("A".into(), 1.0), ("B".into(), 4.0)]);
-        let mut ctx = Context::new(RasterBackend::new(60, 60));
+        let mut ctx = Context::new(Surface::<Rgba32F>::new(60, 60, ColorSpaceId::Srgb).unwrap());
         chart.draw(&mut ctx, 60.0, 60.0);
-        let pixmap = ctx.into_backend().into_pixmap();
+        let surface = ctx.into_backend();
         // The tallest bar's centre column is coloured near the top of the plot.
-        let p = pixmap.pixel(42, 2);
-        assert!(p[3] > 0.9, "tallest bar should reach the top: {p:?}");
+        let p = surface.get_pixel(42, 2);
+        assert!(p.a > 0.9, "tallest bar should reach the top: {p:?}");
     }
 
     #[test]
     fn empty_chart_draws_nothing() {
         let chart = BarChart::new(vec![]);
-        let mut ctx = Context::new(RasterBackend::new(20, 20));
+        let mut ctx = Context::new(Surface::<Rgba32F>::new(20, 20, ColorSpaceId::Srgb).unwrap());
         chart.draw(&mut ctx, 20.0, 20.0);
-        let ink: f32 = ctx.backend().pixmap().data.iter().map(|p| p[3]).sum();
+        let ink: f32 = ctx.backend().premultiplied_pixels().iter().map(|p| p[3]).sum();
         assert_eq!(ink, 0.0);
     }
 }

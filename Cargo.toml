@@ -29,9 +29,20 @@ license = "MIT OR Apache-2.0"
 libm = "0.2"
 tpt-canvas = { path = "crates/tpt-canvas" }
 tpt-canvas-raster = { path = "crates/tpt-canvas-raster" }
-tpt-raster = { path = "../tpt-raster/tpt-raster" }
+tpt-raster = { git = "https://github.com/tpt-solutions/tpt-raster" }
 tpt-canvas-webgpu = { path = "crates/tpt-canvas-webgpu" }
 tpt-canvas-text = { path = "crates/tpt-canvas-text" }
 
 [profile.test]
 opt-level = 1
+
+# Sibling repos are fetched from GitHub. These patches point them at the local checkouts for
+# development, so the crates here share one copy of each.
+[patch."https://github.com/tpt-solutions/tpt-raster"]
+tpt-raster = { path = "../tpt-raster/tpt-raster" }
+
+[patch."https://github.com/tpt-solutions/tpt-canvas"]
+tpt-canvas = { path = "crates/tpt-canvas" }
+
+[patch."https://github.com/tpt-solutions/tpt-colour"]
+tpt-colour = { path = "../tpt-colour/crates/tpt-colour" }

@@ -9,8 +9,11 @@ use std::process;
 use tpt_canvas::prelude::*;
 use tpt_canvas::text::StrokeFont;
 use tpt_canvas_pdf::PdfBackend;
-use tpt_canvas_raster::RasterBackend;
 use tpt_canvas_svg::SvgBackend;
+use tpt_raster::codec::png::encode_surface;
+use tpt_raster::colour::ColorSpaceId;
+use tpt_raster::pixel::Rgba32F;
+use tpt_raster::Surface;
 
 const W: f32 = 320.0;
 const H: f32 = 200.0;
@@ -52,9 +55,9 @@ fn main() {
         scene(&mut ctx);
         ctx.into_backend().finish()
     } else if path.ends_with(".png") {
-        let mut ctx = Context::new(RasterBackend::new(W as u32, H as u32));
+        let mut ctx = Context::new(Surface::<Rgba32F>::new(W as u32, H as u32, ColorSpaceId::Srgb).unwrap());
         scene(&mut ctx);
-        ctx.into_backend().into_pixmap().to_png()
+        encode_surface(&ctx.into_backend())
     } else {
         eprintln!("unknown output format for {path}: use .png, .svg or .pdf");
         process::exit(2);
@@ -73,9 +76,9 @@ mod tests {
 
     #[test]
     fn raster_scene_has_ink() {
-        let mut ctx = Context::new(RasterBackend::new(W as u32, H as u32));
+        let mut ctx = Context::new(Surface::<Rgba32F>::new(W as u32, H as u32, ColorSpaceId::Srgb).unwrap());
         scene(&mut ctx);
-        let ink: f32 = ctx.backend().pixmap().data.iter().map(|p| p[3]).sum();
+        let ink: f32 = ctx.backend().premultiplied_pixels().iter().map(|p| p[3]).sum();
         assert!(ink > 1000.0);
     }
 }

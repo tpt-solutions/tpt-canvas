@@ -6,9 +6,9 @@ publish = false
 
 # tpt-canvas is not on crates.io yet. Use a path dependency inside a checkout.
 [dependencies]
-tpt-canvas = { git = "https://github.com/tpt-solutions/tpt-canvas" }
+tpt-canvas = { git = "https://github.com/tpt-solutions/tpt-canvas", rev = "99aacceffbf8cb224b9aa6d14b4951ae2af2ea76" }
 
 [dev-dependencies]
-tpt-canvas-raster = { git = "https://github.com/tpt-solutions/tpt-canvas" }
+tpt-raster = { git = "https://github.com/tpt-solutions/tpt-raster" }
 
 [workspace]
