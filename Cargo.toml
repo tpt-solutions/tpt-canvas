@@ -29,7 +29,7 @@ license = "MIT OR Apache-2.0"
 libm = "0.2"
 tpt-canvas = { path = "crates/tpt-canvas" }
 tpt-canvas-raster = { path = "crates/tpt-canvas-raster" }
-tpt-raster = { git = "https://github.com/tpt-solutions/tpt-raster", rev = "30fa925e1c88912812744b83fc52b071ed425950" }
+tpt-raster = { git = "https://github.com/tpt-solutions/tpt-raster" }
 tpt-prism-command = { git = "https://github.com/tpt-solutions/tpt-prism", rev = "5910054ad40c73e1a4b5818cc67b7827fb263c38" }
 tpt-prism-gpu = { git = "https://github.com/tpt-solutions/tpt-prism", rev = "5910054ad40c73e1a4b5818cc67b7827fb263c38" }
 tpt-prism-image = { git = "https://github.com/tpt-solutions/tpt-prism", rev = "5910054ad40c73e1a4b5818cc67b7827fb263c38" }
