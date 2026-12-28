@@ -1,7 +1,7 @@
 //! Colour helpers layered over the colour type: hex and 8-bit parsing, mixing and named colours.
 //!
 //! These live in this crate, not on `Color` itself, because `Color` comes from the
-//! `tpt-color` stub and will be swapped for the real crate. A trait import keeps the
+//! `tpt-colour` stub and will be swapped for the real crate. A trait import keeps the
 //! same call sites working after the swap.
 
 mod base;

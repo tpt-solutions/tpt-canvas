@@ -1,4 +1,4 @@
-//! Stub for `tpt-color`: colors, gradient stop resolution and alpha compositing.
+//! Stub for `tpt-colour`: colors, gradient stop resolution and alpha compositing.
 //!
 //! Colors are sRGB-encoded, straight (non-premultiplied) alpha, components in `0..=1`.
 // Stub crate: replaced by the real ecosystem crate, so its items are not documented individually.
