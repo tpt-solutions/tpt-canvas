@@ -570,14 +570,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "tpt-canvas-raster"
-version = "0.1.0"
-dependencies = [
- "libm",
- "tpt-canvas",
-]
-
-[[package]]
 name = "tpt-canvas-snapshot"
 version = "0.1.0"
 dependencies = [

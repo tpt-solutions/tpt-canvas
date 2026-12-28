@@ -21,8 +21,7 @@
   WebGPU reference does. They were a true Gaussian, which differed by up to 0.03 per channel.
 - Raster `draw_image` past the source edge repeats the edge pixel, as the other backends do.
   The raster backend used to skip those pixels.
-- `tpt-canvas-raster` is no longer a dependency of any workspace crate. It is still a workspace
-  member until it is removed. The `templates/` crates still name its git version.
+- `tpt-canvas-raster` is removed. Its job is done by `tpt-raster`.
 
 ### Added (tpt-canvas-text)
 - New crate `tpt-canvas-text`: real text from [tpt-text](https://github.com/tpt-solutions/tpt-text), pinned to commit `dc8f578`. `TextRuns::from_layout` converts a tpt-text paragraph layout into `ShapedRun`s, placed as tpt-text's own SVG output places them. `TextRuns::glyph_source` answers outline requests through `GlyphSource`, with outlines flipped to y up. `TextRuns::draw` installs the source and draws every run, so raster and WebGPU both draw real fonts.

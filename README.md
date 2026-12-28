@@ -101,7 +101,6 @@ The full table is in [docs/tour.md](docs/tour.md#what-each-backend-cant-draw-yet
 | `tpt-canvas` | Core: paths, arcs, flattening, stroker, styles, `Context`, `CanvasBackend`, `DisplayList`. `no_std` + `alloc`. |
 | `tpt-canvas-svg` | SVG backend. Keeps curves, emits gradients, clips, blend modes and blur filters. |
 | `tpt-canvas-pdf` | PDF backend. Content streams, shadings, ExtGState alpha and blend modes, xref. |
-| `tpt-canvas-raster` | Retiring. The raster backend is now `tpt-raster` (sibling repo): anti-aliased coverage, straight-alpha RGBA f32 surfaces, PNG codec. |
 | `tpt-canvas-webgpu` | Headless WebGPU backend: stencil-then-cover command lists and a CPU executor. |
 | `tpt-canvas-wgpu` | wgpu adapter: runs the WebGPU command lists on a real GPU. |
 | `tpt-canvas-canvas2d` | Canvas2D backend for the browser (`wasm32` only). |
