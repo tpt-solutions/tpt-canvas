@@ -13,13 +13,13 @@ one is a small starting project for a common job.
 Generate one with:
 
 ```sh
-cargo generate --git https://github.com/tpt-solutions/tpt-canvas --subfolder templates/cli-renderer
+cargo generate --git https://github.com/tpt-solutions/tpt-canvas --subfolder .templates/cli-renderer
 ```
 
 or, from a checkout:
 
 ```sh
-cargo generate --path templates/cli-renderer
+cargo generate --path .templates/cli-renderer
 ```
 
 The generated `Cargo.toml` depends on tpt-canvas through its git repository, because the

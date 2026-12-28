@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed (templates)
+- The cargo-generate templates live in `.templates/`, not `templates/`. Their `Cargo.toml` files hold
+  `{{project-name}}` placeholders, which are not valid package names. Cargo reads every manifest in a
+  git checkout, so the placeholders broke every build that fetched tpt-canvas by git. Cargo skips
+  hidden directories, so the placeholders no longer cause errors. `templates/README.md` explains how
+  to generate a project from them.
+
 ### Changed (raster backend moves to tpt-raster)
 - The raster backend is `tpt-raster`, a sibling repo. The workspace crates that drew with
   `tpt-canvas-raster` now use it: `tpt-canvas-svg` and `tpt-canvas-pdf` (their image stores), the
