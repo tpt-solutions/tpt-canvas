@@ -494,6 +494,7 @@ dependencies = [
  "libm",
  "tpt-canvas-svg",
  "tpt-colour 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=3ef4d08c89a7917193ef402936d5461430e61f60)",
+ "tpt-math-linalg-fixed",
  "wasm-bindgen-test",
 ]
 
@@ -693,6 +694,22 @@ dependencies = [
  "libm",
  "tpt-colour-core 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=417b1a85014084721a67551889ce26c0262b2bf3)",
  "tpt-colour-icc 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=417b1a85014084721a67551889ce26c0262b2bf3)",
+]
+
+[[package]]
+name = "tpt-math-linalg-fixed"
+version = "0.2.0"
+source = "git+https://github.com/tpt-solutions/tpt-math?rev=b6eda3ad80dba339a54bdfc1e2e7ea6126706375#b6eda3ad80dba339a54bdfc1e2e7ea6126706375"
+dependencies = [
+ "tpt-math-numeric",
+]
+
+[[package]]
+name = "tpt-math-numeric"
+version = "0.2.0"
+source = "git+https://github.com/tpt-solutions/tpt-math?rev=b6eda3ad80dba339a54bdfc1e2e7ea6126706375#b6eda3ad80dba339a54bdfc1e2e7ea6126706375"
+dependencies = [
+ "num-traits",
 ]
 
 [[package]]

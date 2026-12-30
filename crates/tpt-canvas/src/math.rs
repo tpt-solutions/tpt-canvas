@@ -1,10 +1,12 @@
-//! Stub for `tpt-math`: 2D vectors, rectangles and affine transforms.
+//! 2D vectors, rectangles and affine transforms.
 //!
-//! Swap plan: replace this crate with `tpt-math`, keeping the same type names
-//! and semantics. Affine composition follows `a * b == apply b, then a`.
-// Stub crate: replaced by the real ecosystem crate, so its items are not documented individually.
+//! `Vec2` and `Affine2` keep their public fields and names. Their arithmetic
+//! runs on `tpt-math-linalg-fixed` (`Vector2`, `Matrix3`), so the canvas does
+//! not carry its own linear algebra. `Rect` has no counterpart in `tpt-math`
+//! and stays local. Affine composition follows `a * b == apply b, then a`.
 
 use core::ops::{Add, Mul, Neg, Sub};
+use tpt_math_linalg_fixed::{Matrix3, Vector2, Vector3};
 
 /// A point or vector in 2D.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -20,24 +22,31 @@ impl Vec2 {
         Vec2 { x, y }
     }
 
+    fn to_linalg(self) -> Vector2<f32> {
+        Vector2::new([self.x, self.y])
+    }
+
+    fn from_linalg(v: Vector2<f32>) -> Self {
+        Vec2::new(v[0], v[1])
+    }
+
     pub fn dot(self, o: Vec2) -> f32 {
-        self.x * o.x + self.y * o.y
+        self.to_linalg().dot(&o.to_linalg())
     }
 
     /// Scalar (z) component of the 3D cross product.
     pub fn cross(self, o: Vec2) -> f32 {
-        self.x * o.y - self.y * o.x
+        self.to_linalg().perp_dot(&o.to_linalg())
     }
 
     pub fn length(self) -> f32 {
-        libm::sqrtf(self.dot(self))
+        self.to_linalg().norm()
     }
 
     /// Unit vector in the same direction, or `self` unchanged when zero-length.
     pub fn normalized(self) -> Vec2 {
-        let len = self.length();
-        if len > 0.0 {
-            self * (1.0 / len)
+        if self.length() > 0.0 {
+            Vec2::from_linalg(self.to_linalg().normalize())
         } else {
             self
         }
@@ -56,28 +65,28 @@ impl Vec2 {
 impl Add for Vec2 {
     type Output = Vec2;
     fn add(self, o: Vec2) -> Vec2 {
-        Vec2::new(self.x + o.x, self.y + o.y)
+        Vec2::from_linalg(self.to_linalg() + o.to_linalg())
     }
 }
 
 impl Sub for Vec2 {
     type Output = Vec2;
     fn sub(self, o: Vec2) -> Vec2 {
-        Vec2::new(self.x - o.x, self.y - o.y)
+        Vec2::from_linalg(self.to_linalg() - o.to_linalg())
     }
 }
 
 impl Mul<f32> for Vec2 {
     type Output = Vec2;
     fn mul(self, s: f32) -> Vec2 {
-        Vec2::new(self.x * s, self.y * s)
+        Vec2::from_linalg(self.to_linalg() * s)
     }
 }
 
 impl Neg for Vec2 {
     type Output = Vec2;
     fn neg(self) -> Vec2 {
-        Vec2::new(-self.x, -self.y)
+        Vec2::from_linalg(-self.to_linalg())
     }
 }
 
@@ -175,15 +184,35 @@ impl Affine2 {
         Affine2::new(c, s, -s, c, 0.0, 0.0)
     }
 
-    pub fn apply(&self, p: Vec2) -> Vec2 {
-        Vec2::new(
-            self.a * p.x + self.c * p.y + self.e,
-            self.b * p.x + self.d * p.y + self.f,
+    /// The homogeneous 3x3 matrix `[a c e; b d f; 0 0 1]`.
+    fn to_linalg(self) -> Matrix3<f32> {
+        Matrix3::new([
+            [self.a, self.c, self.e],
+            [self.b, self.d, self.f],
+            [0.0, 0.0, 1.0],
+        ])
+    }
+
+    fn from_linalg(m: Matrix3<f32>) -> Self {
+        Affine2::new(
+            m[(0, 0)],
+            m[(1, 0)],
+            m[(0, 1)],
+            m[(1, 1)],
+            m[(0, 2)],
+            m[(1, 2)],
         )
     }
 
+    pub fn apply(&self, p: Vec2) -> Vec2 {
+        let v = self
+            .to_linalg()
+            .mul_vec(&Vector3::new([p.x, p.y, 1.0]));
+        Vec2::new(v[0], v[1])
+    }
+
     pub fn determinant(&self) -> f32 {
-        self.a * self.d - self.b * self.c
+        self.to_linalg().determinant()
     }
 
     /// Inverse transform, or `None` when the matrix is (near-)singular.
@@ -192,15 +221,11 @@ impl Affine2 {
         if !det.is_finite() || det.abs() <= 1e-12 {
             return None;
         }
-        let inv = 1.0 / det;
-        Some(Affine2::new(
-            self.d * inv,
-            -self.b * inv,
-            -self.c * inv,
-            self.a * inv,
-            (self.c * self.f - self.d * self.e) * inv,
-            (self.b * self.e - self.a * self.f) * inv,
-        ))
+        // The determinant check above is the singularity test. Zero tolerance
+        // stops the elimination from rejecting small but valid pivots.
+        self.to_linalg()
+            .inverse_with_tolerance(0.0)
+            .map(Affine2::from_linalg)
     }
 
     /// Bounding box of the transformed rectangle.
@@ -225,13 +250,6 @@ impl Affine2 {
 impl Mul for Affine2 {
     type Output = Affine2;
     fn mul(self, r: Affine2) -> Affine2 {
-        Affine2::new(
-            self.a * r.a + self.c * r.b,
-            self.b * r.a + self.d * r.b,
-            self.a * r.c + self.c * r.d,
-            self.b * r.c + self.d * r.d,
-            self.a * r.e + self.c * r.f + self.e,
-            self.b * r.e + self.d * r.f + self.f,
-        )
+        Affine2::from_linalg(self.to_linalg() * r.to_linalg())
     }
 }

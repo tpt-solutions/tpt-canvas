@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed (math stand-in replaced by tpt-math)
+- `tpt_canvas::math` (`Vec2`, `Affine2`) now runs its arithmetic on `tpt-math-linalg-fixed`
+  (`Vector2`, `Matrix3`), pinned to `tpt-math` at `b6eda3ad80dba339a54bdfc1e2e7ea6126706375`.
+  Public names and fields are unchanged. `Rect` stays local: `tpt-math` has no rect type.
+- `Affine2::invert` keeps the `|det| <= 1e-12` singularity test and inverts with zero pivot
+  tolerance, so small valid pivots are not rejected.
+- The crate's `[dependencies]` gain `tpt-math-linalg-fixed` (`default-features = false`, no_std).
+
 ### Changed (templates)
 - The cargo-generate templates live in `.templates/`, not `templates/`. Their `Cargo.toml` files hold
   `{{project-name}}` placeholders, which are not valid package names. Cargo reads every manifest in a

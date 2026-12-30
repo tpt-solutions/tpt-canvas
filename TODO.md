@@ -5,7 +5,7 @@ Source of truth: `spec.txt`. Target: v1.0.0 (all 4 phases).
 Legend: `[x]` done and tested · `[~]` partly done (note says what is missing) · `[ ]` not started.
 
 ## Decisions (from clarifying Q&A)
-- Ecosystem crates (tpt-math, tpt-color, tpt-text, tpt-raster, tpt-testkit, tpt-uir, tpt-model) do **not** exist yet → stubbed locally, swappable later. See `docs/swap-guide.md`.
+- Ecosystem crates: `tpt-math` is now used (`math` module, see CHANGELOG). tpt-color, tpt-text, tpt-raster, tpt-testkit, tpt-uir and tpt-model are still stand-ins or pending (see Phase -1 notes in the tpt-browser TODO). See `docs/swap-guide.md`.
 - **Cargo workspace**: `no_std + alloc` core; each backend is its own crate (keeps wgpu/std out of core).
 - Numerics: **f32 + `libm` crate** (no platform libm) for byte-for-byte determinism.
 - Backends: PDF, SVG, Raster, WebGPU **+ Canvas2D** (added beyond spec Module D).
