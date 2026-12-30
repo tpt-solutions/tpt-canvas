@@ -26,6 +26,7 @@ license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 libm = "0.2"
+tpt-colour = { git = "https://github.com/tpt-solutions/tpt-colour", rev = "3ef4d08c89a7917193ef402936d5461430e61f60" }
 tpt-canvas = { path = "crates/tpt-canvas" }
 tpt-raster = { git = "https://github.com/tpt-solutions/tpt-raster" }
 tpt-prism-command = { git = "https://github.com/tpt-solutions/tpt-prism", rev = "5910054ad40c73e1a4b5818cc67b7827fb263c38" }

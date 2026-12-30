@@ -1,34 +1,10 @@
-//! Stub for `tpt-colour`: colors, gradient stop resolution and alpha compositing.
+//! Colour helpers that operate on the canonical colour type from `tpt-colour`.
 //!
 //! Colors are sRGB-encoded, straight (non-premultiplied) alpha, components in `0..=1`.
-// Stub crate: replaced by the real ecosystem crate, so its items are not documented individually.
 
-/// A color with sRGB-encoded channels and straight alpha.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Color {
-    pub r: f32,
-    pub g: f32,
-    pub b: f32,
-    pub a: f32,
-}
-
-impl Color {
-    pub const TRANSPARENT: Color = Color::rgba(0.0, 0.0, 0.0, 0.0);
-    pub const BLACK: Color = Color::rgba(0.0, 0.0, 0.0, 1.0);
-    pub const WHITE: Color = Color::rgba(1.0, 1.0, 1.0, 1.0);
-
-    pub const fn rgba(r: f32, g: f32, b: f32, a: f32) -> Self {
-        Color { r, g, b, a }
-    }
-
-    pub const fn rgb(r: f32, g: f32, b: f32) -> Self {
-        Color::rgba(r, g, b, 1.0)
-    }
-
-    pub const fn with_alpha(self, a: f32) -> Self {
-        Color { a, ..self }
-    }
-}
+/// The canonical colour type, owned by `tpt-colour` (spec §7.6). Canvas uses it under its
+/// historical name so existing call sites keep working.
+pub use tpt_colour::colour::Srgba as Color;
 
 /// Space in which gradient stops are interpolated.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

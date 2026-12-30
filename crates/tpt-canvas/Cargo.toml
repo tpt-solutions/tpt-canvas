@@ -17,6 +17,7 @@ testkit = []
 
 [dependencies]
 libm.workspace = true
+tpt-colour.workspace = true
 
 [dev-dependencies]
 # Lets the README example, which draws to SVG, run as a doctest.

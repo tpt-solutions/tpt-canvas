@@ -493,6 +493,7 @@ version = "0.1.0"
 dependencies = [
  "libm",
  "tpt-canvas-svg",
+ "tpt-colour 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=3ef4d08c89a7917193ef402936d5461430e61f60)",
  "wasm-bindgen-test",
 ]
 
@@ -623,11 +624,29 @@ dependencies = [
 [[package]]
 name = "tpt-colour"
 version = "0.1.0"
+source = "git+https://github.com/tpt-solutions/tpt-colour?rev=3ef4d08c89a7917193ef402936d5461430e61f60#3ef4d08c89a7917193ef402936d5461430e61f60"
+dependencies = [
+ "tpt-colour-core 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=3ef4d08c89a7917193ef402936d5461430e61f60)",
+ "tpt-colour-icc 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=3ef4d08c89a7917193ef402936d5461430e61f60)",
+ "tpt-colour-manage 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=3ef4d08c89a7917193ef402936d5461430e61f60)",
+]
+
+[[package]]
+name = "tpt-colour"
+version = "0.1.0"
 source = "git+https://github.com/tpt-solutions/tpt-colour?rev=417b1a85014084721a67551889ce26c0262b2bf3#417b1a85014084721a67551889ce26c0262b2bf3"
 dependencies = [
- "tpt-colour-core",
- "tpt-colour-icc",
- "tpt-colour-manage",
+ "tpt-colour-core 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=417b1a85014084721a67551889ce26c0262b2bf3)",
+ "tpt-colour-icc 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=417b1a85014084721a67551889ce26c0262b2bf3)",
+ "tpt-colour-manage 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=417b1a85014084721a67551889ce26c0262b2bf3)",
+]
+
+[[package]]
+name = "tpt-colour-core"
+version = "0.1.0"
+source = "git+https://github.com/tpt-solutions/tpt-colour?rev=3ef4d08c89a7917193ef402936d5461430e61f60#3ef4d08c89a7917193ef402936d5461430e61f60"
+dependencies = [
+ "libm",
 ]
 
 [[package]]
@@ -641,10 +660,29 @@ dependencies = [
 [[package]]
 name = "tpt-colour-icc"
 version = "0.1.0"
+source = "git+https://github.com/tpt-solutions/tpt-colour?rev=3ef4d08c89a7917193ef402936d5461430e61f60#3ef4d08c89a7917193ef402936d5461430e61f60"
+dependencies = [
+ "libm",
+ "tpt-colour-core 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=3ef4d08c89a7917193ef402936d5461430e61f60)",
+]
+
+[[package]]
+name = "tpt-colour-icc"
+version = "0.1.0"
 source = "git+https://github.com/tpt-solutions/tpt-colour?rev=417b1a85014084721a67551889ce26c0262b2bf3#417b1a85014084721a67551889ce26c0262b2bf3"
 dependencies = [
  "libm",
- "tpt-colour-core",
+ "tpt-colour-core 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=417b1a85014084721a67551889ce26c0262b2bf3)",
+]
+
+[[package]]
+name = "tpt-colour-manage"
+version = "0.1.0"
+source = "git+https://github.com/tpt-solutions/tpt-colour?rev=3ef4d08c89a7917193ef402936d5461430e61f60#3ef4d08c89a7917193ef402936d5461430e61f60"
+dependencies = [
+ "libm",
+ "tpt-colour-core 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=3ef4d08c89a7917193ef402936d5461430e61f60)",
+ "tpt-colour-icc 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=3ef4d08c89a7917193ef402936d5461430e61f60)",
 ]
 
 [[package]]
@@ -653,8 +691,8 @@ version = "0.1.0"
 source = "git+https://github.com/tpt-solutions/tpt-colour?rev=417b1a85014084721a67551889ce26c0262b2bf3#417b1a85014084721a67551889ce26c0262b2bf3"
 dependencies = [
  "libm",
- "tpt-colour-core",
- "tpt-colour-icc",
+ "tpt-colour-core 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=417b1a85014084721a67551889ce26c0262b2bf3)",
+ "tpt-colour-icc 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=417b1a85014084721a67551889ce26c0262b2bf3)",
 ]
 
 [[package]]
@@ -724,7 +762,7 @@ source = "git+https://github.com/tpt-solutions/tpt-raster#30fa925e1c88912812744b
 dependencies = [
  "libm",
  "tpt-canvas",
- "tpt-colour",
+ "tpt-colour 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=417b1a85014084721a67551889ce26c0262b2bf3)",
 ]
 
 [[package]]
