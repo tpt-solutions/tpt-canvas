@@ -17,3 +17,4 @@ tpt-canvas.workspace = true
 
 [dev-dependencies]
 tpt-raster.workspace = true
+tpt-testkit = { workspace = true, features = ["fuzz"] }

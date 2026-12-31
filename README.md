@@ -112,9 +112,10 @@ The full table is in [docs/tour.md](docs/tour.md#what-each-backend-cant-draw-yet
 | `tpt-canvas-text` | Real text: lays out and shapes with [tpt-text](https://github.com/tpt-solutions/tpt-text), pinned to a commit, and draws the runs through the glyph seam. Not published. |
 | `tpt-canvas-gallery` | Runnable examples: one scene on every backend, charts, a clock, a PDF table. |
 
-The `tpt-canvas` modules `math`, `color`, `text`, `raster` and `testkit` are stand-ins for
-ecosystem crates that do not exist yet. They are inlined, so the public crates depend only on
-published code. See [docs/swap-guide.md](docs/swap-guide.md).
+The `tpt-canvas` modules `color`, `text` and `raster` are stand-ins for ecosystem crates that
+do not exist yet. They are inlined, so the public crates depend only on published code. See
+[docs/swap-guide.md](docs/swap-guide.md). `math` runs on `tpt-math-linalg-fixed`, and the golden
+and fuzz helpers come from `tpt-testkit` as dev-dependencies.
 
 ## How it compares
 

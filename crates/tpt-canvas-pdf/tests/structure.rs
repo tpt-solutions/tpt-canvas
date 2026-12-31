@@ -3,12 +3,12 @@
 
 use std::path::PathBuf;
 
-use tpt_canvas::testkit::check_golden;
 use tpt_canvas::{
     Affine2, CanvasBackend, Color, ColorSpace, Context, FillRule, LineCap, Paint, PathBuilder,
     SpreadMode, Stop, StrokeStyle, Vec2,
 };
 use tpt_canvas_pdf::PdfBackend;
+use tpt_testkit::golden::{check_bytes, update_requested};
 
 fn scene<B: CanvasBackend>(ctx: &mut Context<B>) {
     let mut bg = PathBuilder::new();
@@ -173,7 +173,7 @@ fn graphics_state_is_balanced_and_shadings_are_used() {
 #[test]
 fn scene_matches_golden_pdf() {
     let golden = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/golden/scene.pdf");
-    check_golden(&golden, &render()).unwrap();
+    check_bytes(&golden, &render(), update_requested()).unwrap();
 }
 
 #[test]

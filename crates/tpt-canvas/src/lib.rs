@@ -13,9 +13,6 @@
 #![no_std]
 
 extern crate alloc;
-// `std` is needed only for the golden-file helper, which is behind the `testkit` feature.
-#[cfg(feature = "testkit")]
-extern crate std;
 
 pub mod backend;
 pub mod blur;
@@ -33,8 +30,6 @@ pub mod scene;
 pub mod stroke;
 pub mod style;
 pub mod tessellate;
-#[allow(missing_docs)]
-pub mod testkit;
 #[allow(missing_docs)]
 pub mod text;
 

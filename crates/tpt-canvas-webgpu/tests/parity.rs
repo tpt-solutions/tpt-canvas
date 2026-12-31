@@ -1,11 +1,38 @@
 //! The stencil-then-cover CPU executor must agree with the scanline raster backend
 //! (apart from anti-aliased edge pixels) for the same scenes.
 
-use tpt_canvas::testkit::fuzz;
 use tpt_canvas::{Affine2, CanvasBackend, Color, FillRule, Paint, Path, PathBuilder, StrokeStyle};
 use tpt_raster::colour::ColorSpaceId;
 use tpt_raster::pixel::Rgba32F;
 use tpt_raster::Surface;
+use tpt_testkit::fuzz::Rng;
+
+/// Runs `f` `iterations` times with a generator seeded by `seed`. Test-only.
+fn fuzz(seed: u64, iterations: usize, mut f: impl FnMut(&mut Rng)) {
+    let mut rng = Rng::new(seed);
+    for _ in 0..iterations {
+        f(&mut rng);
+    }
+}
+
+/// Float ranges and indices over the testkit generator. Test-only.
+trait RngExt {
+    /// Uniform in `[lo, hi)`.
+    fn range(&mut self, lo: f32, hi: f32) -> f32;
+    /// Uniform index in `0..n`.
+    fn index(&mut self, n: usize) -> usize;
+}
+
+impl RngExt for Rng {
+    fn range(&mut self, lo: f32, hi: f32) -> f32 {
+        let unit = (self.next_u64() >> 40) as f32 / (1u32 << 24) as f32;
+        lo + (hi - lo) * unit
+    }
+
+    fn index(&mut self, n: usize) -> usize {
+        self.below(n)
+    }
+}
 
 fn raster_surface(width: u32, height: u32) -> Surface<'static, Rgba32F> {
     Surface::<Rgba32F>::new(width, height, ColorSpaceId::Srgb).expect("test size fits")

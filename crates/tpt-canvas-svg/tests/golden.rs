@@ -3,12 +3,12 @@
 
 use std::path::PathBuf;
 
-use tpt_canvas::testkit::check_golden;
 use tpt_canvas::{
     CanvasBackend, Color, ColorSpace, Context, DisplayList, FillRule, LineCap, LineJoin, Paint,
     PathBuilder, SpreadMode, Stop, StrokeStyle, Vec2,
 };
 use tpt_canvas_svg::SvgBackend;
+use tpt_testkit::golden::{check_text, update_requested};
 
 fn scene<B: CanvasBackend>(ctx: &mut Context<B>) {
     // Background: translucent linear gradient.
@@ -114,7 +114,7 @@ fn scene_matches_golden_svg() {
     let mut ctx = Context::new(SvgBackend::new(400.0, 300.0));
     scene(&mut ctx);
     let svg = ctx.into_backend().finish();
-    check_golden(&golden_path("scene.svg"), svg.as_bytes()).unwrap();
+    check_text(&golden_path("scene.svg"), &svg, update_requested()).unwrap();
 }
 
 #[test]

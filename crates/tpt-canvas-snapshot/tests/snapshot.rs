@@ -37,12 +37,12 @@ fn different_scene_is_reported() {
         ctx.set_fill_paint(Paint::solid(named::RED));
         ctx.fill_rect(2.0, 2.0, 4.0, 4.0);
     });
-    std::fs::write(&path, red).unwrap();
+    tpt_testkit::golden::check_bytes(&path, &red, true).unwrap();
 
     let err = tpt_canvas_snapshot::check_render(&path, 8, 8, |ctx| {
         ctx.set_fill_paint(Paint::solid(named::BLUE));
         ctx.fill_rect(2.0, 2.0, 4.0, 4.0);
     })
     .unwrap_err();
-    assert!(err.contains("differs"), "unexpected message: {err}");
+    assert!(err.contains("mismatch"), "unexpected message: {err}");
 }

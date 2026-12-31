@@ -10,6 +10,26 @@ use tpt_canvas::{
 use tpt_canvas_webgpu::reference::execute;
 use tpt_canvas_webgpu::WebGpuBackend;
 use tpt_canvas_wgpu::{GpuError, GpuRenderer};
+use tpt_testkit::fuzz::Rng;
+
+/// Float ranges and indices over the testkit generator. Test-only.
+trait RngExt {
+    /// Uniform in `[lo, hi)`.
+    fn range(&mut self, lo: f32, hi: f32) -> f32;
+    /// Uniform index in `0..n`.
+    fn index(&mut self, n: usize) -> usize;
+}
+
+impl RngExt for Rng {
+    fn range(&mut self, lo: f32, hi: f32) -> f32 {
+        let unit = (self.next_u64() >> 40) as f32 / (1u32 << 24) as f32;
+        lo + (hi - lo) * unit
+    }
+
+    fn index(&mut self, n: usize) -> usize {
+        self.below(n)
+    }
+}
 
 const W: u32 = 64;
 const H: u32 = 64;
@@ -231,7 +251,7 @@ fn radial_gradient_linear_space_matches() {
 fn random_self_intersecting_polygons_match() {
     let _guard = gpu_lock();
     let Some(_) = gpu() else { return };
-    let mut rng = tpt_canvas::testkit::Rng::new(9);
+    let mut rng = Rng::new(9);
     for _ in 0..12 {
         let n = 3 + rng.index(7);
         let pts: Vec<(f32, f32)> = (0..n)

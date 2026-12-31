@@ -2,8 +2,35 @@
 
 use std::f32::consts::{FRAC_PI_2, PI};
 
-use tpt_canvas::testkit::{fuzz, Rng};
 use tpt_canvas::{Affine2, Path, PathBuilder, PathCommand, Vec2};
+use tpt_testkit::fuzz::Rng;
+
+/// Runs `f` `iterations` times with a generator seeded by `seed`. Test-only.
+fn fuzz(seed: u64, iterations: usize, mut f: impl FnMut(&mut Rng)) {
+    let mut rng = Rng::new(seed);
+    for _ in 0..iterations {
+        f(&mut rng);
+    }
+}
+
+/// Float ranges and indices over the testkit generator. Test-only.
+trait RngExt {
+    /// Uniform in `[lo, hi)`.
+    fn range(&mut self, lo: f32, hi: f32) -> f32;
+    /// Uniform index in `0..n`.
+    fn index(&mut self, n: usize) -> usize;
+}
+
+impl RngExt for Rng {
+    fn range(&mut self, lo: f32, hi: f32) -> f32 {
+        let unit = (self.next_u64() >> 40) as f32 / (1u32 << 24) as f32;
+        lo + (hi - lo) * unit
+    }
+
+    fn index(&mut self, n: usize) -> usize {
+        self.below(n)
+    }
+}
 
 /// Distance from `p` to the closest point on any polyline segment.
 fn dist_to_polyline(p: Vec2, pts: &[Vec2]) -> f32 {

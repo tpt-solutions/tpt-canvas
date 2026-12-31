@@ -20,12 +20,12 @@
 
 use std::path::Path;
 
-use tpt_canvas::testkit::check_golden;
 use tpt_canvas::Context;
 use tpt_raster::codec::straight_rgba8;
 use tpt_raster::colour::ColorSpaceId;
 use tpt_raster::pixel::Rgba32F;
 use tpt_raster::Surface;
+use tpt_testkit::golden::{check_bytes, update_requested};
 
 /// The backend snapshots render into: 32-bit float straight-alpha pixels.
 type Target = Surface<'static, Rgba32F>;
@@ -48,7 +48,7 @@ pub fn render_bytes(width: u32, height: u32, scene: impl FnOnce(&mut Context<Tar
 
 /// Checks a rendered scene against the golden at `path`. Used by [`assert_render!`].
 ///
-/// Returns the mismatch message from [`check_golden`] on failure.
+/// Returns the mismatch message from [`check_bytes`] on failure.
 pub fn check_render(
     path: &Path,
     width: u32,
@@ -56,7 +56,7 @@ pub fn check_render(
     scene: impl FnOnce(&mut Context<Target>),
 ) -> Result<(), String> {
     let bytes = render_bytes(width, height, scene);
-    check_golden(path, &bytes)
+    check_bytes(path, &bytes, update_requested())
 }
 
 /// Asserts that a scene renders to its stored golden.

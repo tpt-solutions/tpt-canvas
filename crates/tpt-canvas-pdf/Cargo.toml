@@ -16,4 +16,5 @@ tpt-canvas.workspace = true
 tpt-raster.workspace = true
 
 [dev-dependencies]
-tpt-canvas = { workspace = true, features = ["testkit"] }
+tpt-canvas.workspace = true
+tpt-testkit = { workspace = true, features = ["golden"] }

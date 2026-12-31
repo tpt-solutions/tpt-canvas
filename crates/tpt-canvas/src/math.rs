@@ -205,9 +205,7 @@ impl Affine2 {
     }
 
     pub fn apply(&self, p: Vec2) -> Vec2 {
-        let v = self
-            .to_linalg()
-            .mul_vec(&Vector3::new([p.x, p.y, 1.0]));
+        let v = self.to_linalg().mul_vec(&Vector3::new([p.x, p.y, 1.0]));
         Vec2::new(v[0], v[1])
     }
 

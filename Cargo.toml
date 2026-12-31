@@ -28,6 +28,7 @@ license = "MIT OR Apache-2.0"
 libm = "0.2"
 tpt-colour = { git = "https://github.com/tpt-solutions/tpt-colour", rev = "3ef4d08c89a7917193ef402936d5461430e61f60" }
 tpt-math-linalg-fixed = { git = "https://github.com/tpt-solutions/tpt-math", rev = "b6eda3ad80dba339a54bdfc1e2e7ea6126706375", default-features = false }
+tpt-testkit = { git = "https://github.com/tpt-solutions/tpt-testkit", rev = "56c599e4236fe8267bfc1a20fe7cfba23014ed89", default-features = false }
 tpt-canvas = { path = "crates/tpt-canvas" }
 tpt-raster = { git = "https://github.com/tpt-solutions/tpt-raster" }
 tpt-prism-command = { git = "https://github.com/tpt-solutions/tpt-prism", rev = "5910054ad40c73e1a4b5818cc67b7827fb263c38" }

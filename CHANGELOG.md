@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Changed (testkit stand-in replaced by tpt-testkit)
+- The `tpt_canvas::testkit` module and the `testkit` feature are gone. The production crate no
+  longer carries a test harness (spec §7.14 rule 6). Tests and the snapshot helper use
+  `tpt-testkit`, pinned at `56c599e4236fe8267bfc1a20fe7cfba23014ed89`.
+- Breaking for downstream code: `tpt_canvas::testkit::{Rng, fuzz, check_golden}` are removed.
+  Use `tpt_testkit::fuzz::Rng` and `tpt_testkit::golden::{check_text, check_bytes, update_requested}`.
+- `tpt-testkit`'s `Rng` is xorshift64* and its `fuzz` is a module, so seeded test inputs differ from
+  the old SplitMix64 stub. The `range` and `index` helpers the tests used are re-implemented in each
+  test file (test-only).
+- Golden fixtures: `scene.svg` is unchanged (text). `scene.pdf` and the snapshot `solid_rect.rgba`
+  now use the testkit binary format (hex in JSON). Their decoded bytes match the old files exactly.
+  The snapshot test's mismatch assertion now checks `mismatch`, the testkit wording.
+
 ### Changed (math stand-in replaced by tpt-math)
 - `tpt_canvas::math` (`Vec2`, `Affine2`) now runs its arithmetic on `tpt-math-linalg-fixed`
   (`Vector2`, `Matrix3`), pinned to `tpt-math` at `b6eda3ad80dba339a54bdfc1e2e7ea6126706375`.

@@ -495,6 +495,7 @@ dependencies = [
  "tpt-canvas-svg",
  "tpt-colour 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=3ef4d08c89a7917193ef402936d5461430e61f60)",
  "tpt-math-linalg-fixed",
+ "tpt-testkit",
  "wasm-bindgen-test",
 ]
 
@@ -557,6 +558,7 @@ version = "0.1.0"
 dependencies = [
  "tpt-canvas",
  "tpt-raster",
+ "tpt-testkit",
 ]
 
 [[package]]
@@ -577,6 +579,7 @@ version = "0.1.0"
 dependencies = [
  "tpt-canvas",
  "tpt-raster",
+ "tpt-testkit",
 ]
 
 [[package]]
@@ -586,6 +589,7 @@ dependencies = [
  "libm",
  "tpt-canvas",
  "tpt-raster",
+ "tpt-testkit",
 ]
 
 [[package]]
@@ -605,6 +609,7 @@ dependencies = [
  "libm",
  "tpt-canvas",
  "tpt-raster",
+ "tpt-testkit",
 ]
 
 [[package]]
@@ -619,6 +624,7 @@ dependencies = [
  "tpt-prism-gpu",
  "tpt-prism-image",
  "tpt-prism-pipeline",
+ "tpt-testkit",
  "tpt-text",
 ]
 
@@ -780,6 +786,15 @@ dependencies = [
  "libm",
  "tpt-canvas",
  "tpt-colour 0.1.0 (git+https://github.com/tpt-solutions/tpt-colour?rev=417b1a85014084721a67551889ce26c0262b2bf3)",
+]
+
+[[package]]
+name = "tpt-testkit"
+version = "0.1.0"
+source = "git+https://github.com/tpt-solutions/tpt-testkit?rev=56c599e4236fe8267bfc1a20fe7cfba23014ed89#56c599e4236fe8267bfc1a20fe7cfba23014ed89"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

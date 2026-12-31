@@ -43,7 +43,7 @@ output changed.
 - **Unsupported calls are counted, not dropped silently.** When a backend cannot draw
   something yet, it must increment its `unsupported()` counter and add a test for it.
 - **Public items get doc comments.** `#![warn(missing_docs)]` is set on the real crates.
-  The stand-in modules (`math`, `color`, `text`, `raster`, `testkit`) are exempt for now.
+  The stand-in modules (`color`, `text`, `raster`) are exempt for now.
 - **No separate stub crates.** The stand-ins for ecosystem crates live inside `tpt-canvas`,
   so every public crate can be published without unpublished dependencies. See
   [docs/swap-guide.md](docs/swap-guide.md) for how they will be replaced.

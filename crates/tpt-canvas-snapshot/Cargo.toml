@@ -12,5 +12,6 @@ keywords = ["snapshot", "golden", "regression", "testing", "pixels"]
 categories = ["graphics", "development-tools::testing"]
 
 [dependencies]
-tpt-canvas = { workspace = true, features = ["testkit"] }
+tpt-canvas.workspace = true
+tpt-testkit = { workspace = true, features = ["golden"] }
 tpt-raster.workspace = true
