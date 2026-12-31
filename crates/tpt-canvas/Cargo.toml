@@ -21,6 +21,8 @@ tpt-math-linalg-fixed.workspace = true
 tpt-canvas-svg = { path = "../tpt-canvas-svg" }
 # Test harness only (spec §7.14 rule 6): fuzz generator for the property tests.
 tpt-testkit = { workspace = true, features = ["fuzz"] }
+# Measures stroke outline areas in tests/stroke_area.rs (integration test, so no second copy of this crate).
+tpt-raster.workspace = true
 
 [target.'cfg(target_arch = "wasm32")'.dev-dependencies]
 wasm-bindgen-test = "0.3"

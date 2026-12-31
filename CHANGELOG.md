@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Removed (raster stand-in)
+- `tpt_canvas::raster` (`Rasterizer`, `ScanlineRasterizer`, `Coverage`) is deleted. `tpt-raster`
+  depends on `tpt-canvas`, so the canvas cannot use it. Its three unit tests go with the module.
+- The five stroke-area unit tests moved to `tests/stroke_area.rs`. They fill each outline with
+  `tpt-raster` (a dev-dependency) and sum the coverage. Integration test, so the crate is linked once.
+
+### Decided
+- `tpt_canvas::text::StrokeFont` stays as tpt-canvas's own test font. It is not a stand-in for
+  tpt-text (decision 2026-12-31).
+
 ### Changed (testkit stand-in replaced by tpt-testkit)
 - The `tpt_canvas::testkit` module and the `testkit` feature are gone. The production crate no
   longer carries a test harness (spec §7.14 rule 6). Tests and the snapshot helper use

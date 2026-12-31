@@ -25,7 +25,6 @@ pub mod image;
 pub mod math;
 pub mod path;
 #[allow(missing_docs)]
-pub mod raster;
 pub mod scene;
 pub mod stroke;
 pub mod style;
