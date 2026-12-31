@@ -54,4 +54,7 @@ allow-git = [
     "https://github.com/tpt-solutions/tpt-raster",
     "https://github.com/tpt-solutions/tpt-prism",
     "https://github.com/tpt-solutions/tpt-colour",
+    # tpt-math-linalg-fixed (math module) and tpt-testkit (test harness, dev-dependency only).
+    "https://github.com/tpt-solutions/tpt-math",
+    "https://github.com/tpt-solutions/tpt-testkit",
 ]
